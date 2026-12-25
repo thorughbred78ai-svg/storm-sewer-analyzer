@@ -1794,5 +1794,297 @@ _loadRealCase();
   }).catch(()=>{});
 })();
 </script>
+
+<!-- i18n: Traditional Chinese / English instant toggle (dictionary-based, no API change) -->
+<style>
+#i18n-toggle{display:inline-flex;gap:0;margin-left:10px;border:1px solid rgba(255,255,255,.55);border-radius:999px;overflow:hidden;font-size:13px;line-height:1;vertical-align:middle;flex:none;background:#fff}
+#i18n-toggle button{border:0;background:transparent;color:#1a4fa0;padding:6px 10px;cursor:pointer;font-size:13px;font-weight:700;margin:0;width:auto}
+#i18n-toggle button.i18n-on{background:#1a4fa0;color:#ffffff}
+html[lang="en"] #dataTable select{min-width:88px}
+#i18n-toggle.i18n-float{position:fixed;right:14px;bottom:14px;z-index:100000;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+</style>
+<script>
+(function(){
+'use strict';
+var LANG_KEY='storm-sewer-analyzer-lang';
+var DICT={"SS-1DHA｜雨水下水道水理分析":"SS-1DHA | Storm Sewer Hydraulic Analysis","一維水理分析工具":"1D hydraulic analysis tool","桃園市雨水下水道 水理分析平台":"Taoyuan City Storm Sewer Hydraulic Analysis Platform","AI智慧版":"AI edition","曼寧法":"Manning method","依內政部國土管理署雨水下水道設計指南（109年12月）":"Per the Storm Sewer Design Guidelines of the National Land Management Agency, Ministry of the Interior (Dec 2020)","開發軟件":"Developed with","開發者":"Developer","開發日期":"Developed","資料輸入":"Data input","計算結果":"Results","水面線圖":"Water surface profile","AI智慧分析":"AI analysis","智慧警示":"Smart alerts","最佳化建議":"Optimization","案件名稱":"Project name","案件":"Project","設計人":"Designer","工程師":"Engineer","重現期":"Return period","日期":"Date","真實情境案例":"Real-world case","幹線＋支線A＋支線B｜集水面積≈82 ha":"Trunk + Branch A + Branch B | Catchment area ≈ 82 ha","集水面積":"Catchment area","新增斷面":"Add section","全部計算":"Calculate all","桃園真實案例":"Taoyuan real cases","依累距排序":"Sort by station","清除全部":"Clear all","載入 JSON":"Load JSON","斷面資料表":"Section data table","個斷面":"sections","操作":"Action","輸入參數":"Input parameters","高程":"Elevations","收斂":"Converged","檢核結果":"Check result","編號":"Section ID","累距":"Station","型式":"Type","寬B":"Width B","高H":"Height H","坡度S₀":"Slope S₀","曼寧n":"Manning n","流量Q":"Flow Q","側坡z":"Side slope z","水深y":"Depth y","流速V":"Velocity V","水面寬T":"Top width T","水力半徑R":"Hydraulic radius R","水力坡降Sf":"Friction slope Sf","能量線EL":"Energy line EL","水位WL":"Water level WL","充滿度":"Fill ratio","管底高程":"Invert elevation","地面高程":"Ground elevation","矩形":"Rectangular","圓形":"Circular","梯形":"Trapezoidal","統計摘要":"Summary statistics","斷面總數":"Total sections","最大流速":"Max velocity","最小流速":"Min velocity","平均流速":"Mean velocity","最大水深":"Max depth","最大充滿度":"Max fill ratio","最大Fr":"Max Fr","警告":"Warning","詳細結果表":"Detailed results","累距(m)":"Station (m)","檢核":"check","水面線 / 能量線剖面圖（HGL / EGL Profile）":"Water surface / energy line profile (HGL / EGL Profile)","各系統獨立子圖，垂直排列":"Separate subplot per system, stacked vertically","重繪":"Redraw","管頂高程":"Crown elevation","HGL 水面線（幹線）":"HGL water surface (trunk)","HGL 水面線（支線A）":"HGL water surface (Branch A)","HGL 水面線（支線B）":"HGL water surface (Branch B)","EGL 能量線":"EGL energy line","HGL 逆坡警示":"HGL adverse-slope warning","EGL 逆坡警示":"EGL adverse-slope warning","各排水系統獨立子圖，避免不同支線混排造成誤判":"Each drainage system has its own subplot, so branches are not mixed and misread","請新增斷面並計算後查看圖表":"Add sections and run the calculation to view the chart","幹線":"Trunk","主線":"Main line","支線A":"Branch A","支線B":"Branch B","其他":"Other","流速":"Velocity","高程 (m)":"Elevation (m)","管頂":"Crown","管底":"Invert","地面":"Ground","HGL水面線":"HGL","EGL能量線":"EGL","HGL逆坡":"HGL adverse","EGL逆坡":"EGL adverse","水面線":"Water surface line","能量線":"Energy line","逆坡":"Adverse slope","AI 智慧水理分析助手":"AI hydraulic analysis assistant","ChatGPT 免費版":"ChatGPT free tier","無需 API Key · 開啟 ChatGPT 網站":"No API key needed · opens the ChatGPT website","本功能採用":"This feature uses","無需 API Key，完全免費":"no API key needed, completely free","使用方式：":"How to use:","① 選擇或輸入分析問題":"1. Choose or enter an analysis question","② 點擊「📋 複製提示詞並開啟 ChatGPT」":"2. Click \"📋 Copy prompt and open ChatGPT\"","③ 在 ChatGPT 視窗中按":"3. In the ChatGPT window, press","貼上，送出即可":"to paste, then send","提示詞已自動包含本案":"The prompt already includes this project's","完整工程計算資料":"complete engineering calculation data","，ChatGPT 可直接進行專業分析":"so ChatGPT can run a professional analysis right away","快捷問題（點選後自動填入）":"Quick questions (click to fill in)","全面分析":"Full analysis","流速診斷":"Velocity diagnosis","充滿度檢核":"Fill-ratio check","坡度優化":"Slope optimization","流態分析":"Flow-regime analysis","產出報告":"Generate report","匯流分析":"Confluence analysis","極端降雨情境":"Extreme rainfall scenario","自訂問題":"Custom question","輸入您的問題，例如：分析 MD-05 斷面為何充滿度偏高...":"Enter your question, e.g. why is the fill ratio high at section MD-05...","複製提示詞並開啟 ChatGPT":"Copy prompt and open ChatGPT","僅複製提示詞":"Copy prompt only","預覽提示詞":"Preview prompt","提示詞預覽（將複製此內容至 ChatGPT）":"Prompt preview (this text will be copied to ChatGPT)","操作流程":"Steps","1️⃣ 先執行「⟳ 全部計算」確保資料最新":"1. Run \"⟳ Calculate all\" first so the data is current","2️⃣ 選擇快捷問題或輸入自訂問題":"2. Choose a quick question or enter a custom question","3️⃣ 點擊「📋 複製提示詞並開啟 ChatGPT」":"3. Click \"📋 Copy prompt and open ChatGPT\"","4️⃣ ChatGPT 網頁開啟後，在對話框按":"4. When ChatGPT opens, press","（Mac: ⌘V）貼上":"(Mac: ⌘V) to paste","5️⃣ 送出後即可獲得專業水理分析":"5. Send it to get a professional hydraulic analysis","幫我全面分析目前所有斷面的水理計算結果，找出問題並提出具體改善建議":"Analyze the hydraulic results of all current sections in full, identify problems, and give concrete improvement recommendations","找出流速異常的斷面（V<0.6 m/s 或 V>5.0 m/s），說明原因並建議修正坡度或斷面尺寸":"Find sections with abnormal velocity (V < 0.6 m/s or V > 5.0 m/s), explain the causes, and recommend slope or section-size corrections","哪些斷面充滿度超過 85%？請計算建議的加大尺寸（B 或 H）使充滿度降至 80% 以下":"Which sections have a fill ratio above 85%? Calculate recommended larger sizes (B or H) to bring the fill ratio below 80%","依曼寧公式分析各斷面現有坡度是否合理，並建議最佳坡度範圍":"Use Manning's equation to assess whether each section's current slope is reasonable, and recommend an optimal slope range","解釋各斷面的弗勞數 Fr 代表的流態（緩流/臨界/急流），並說明工程意義":"Explain the flow regime indicated by each section's Froude number Fr (subcritical / critical / supercritical) and its engineering significance","請以工程報告格式產生本案水理計算摘要，包含：工程概述、計算方法、各系統成果、問題斷面、改善建議":"Produce a hydraulic calculation summary for this project in engineering-report format, including: project overview, calculation method, results by system, problem sections, and improvement recommendations","分析幹線（MD）與支線（BA、BB）各系統的水力條件差異，並評估匯流口設計是否合理":"Analyze the hydraulic differences between the trunk (MD) and branch (BA, BB) systems, and assess whether the confluence design is reasonable","若本案設計流量增加 20%（模擬極端降雨），哪些斷面會首先出現問題？建議因應對策":"If the design flow increases by 20% (simulating extreme rainfall), which sections will develop problems first? Recommend countermeasures","智慧警示系統":"Smart alert system","重新分析":"Re-analyze","尚無資料":"No data yet","請先載入資料並執行計算":"Load data and run the calculation first","智慧最佳化建議引擎":"Smart optimization engine","執行分析":"Run analysis","請先計算後點擊「執行分析」生成最佳化建議":"Calculate first, then click \"Run analysis\" to generate optimization recommendations","桃園市真實工程案例":"Real Taoyuan City engineering cases","以下為桃園市水務局真實情境模擬案例，資料依據桃園市雨型、土地利用現況及設計指南建置，適用於教育訓練與工具展示。":"The following are real-world simulation cases from the Taoyuan City Department of Water Resources, built from Taoyuan rainfall patterns, current land use, and the design guidelines; suitable for training and tool demonstration.","關閉":"Close","斷面數":"Sections","個":"sections","點擊載入":"Click to load","10 年":"10-year","5 年":"5-year","桃園市中壢區環中東路排水改善工程":"Taoyuan City Zhongli District Huanzhong East Road Drainage Improvement Project","中壢區環中東路排水改善工程":"Zhongli District Huanzhong East Road Drainage Improvement Project","桃園區大業路雨水下水道新設工程":"Taoyuan District Daye Road Storm Sewer Construction Project","蘆竹區南崁溪左岸側溝整治工程":"Luzhu District Nankan Creek Left-Bank Side Ditch Rehabilitation Project","八德區建國路 PC 圓管汰換工程":"Bade District Jianguo Road PC Pipe Replacement Project","中壢區":"Zhongli District","桃園區":"Taoyuan District","蘆竹區":"Luzhu District","八德區":"Bade District","改善工程":"Improvement project","新設工程":"New construction project","整治工程":"Rehabilitation project","汰換工程":"Replacement project","幹線+支線":"Trunk + branches","RC箱涵":"RC box culvert","圓管":"Circular pipe","梯形明渠":"Trapezoidal open channel","單幹線":"Single trunk","新設":"New construction","緩坡":"Mild slope","PC圓管":"PC circular pipe","汰換":"Replacement","住宅區":"Residential area","側溝整治":"Side ditch rehabilitation","幹線 RC 箱涵（環中東路，累距 540m）+ 文化路圓管支線 + 中央路梯形明渠，匯入老街溪":"Trunk RC box culvert (Huanzhong East Road, station 540 m) + Wenhua Road circular-pipe branch + Zhongyang Road trapezoidal open channel, discharging to Laojie Creek","沿大業路新設 RC 箱涵幹線（累距 480m），收集桃園市中心區降雨逕流，出口銜接新埔排水":"New RC box culvert trunk along Daye Road (station 480 m) collecting storm runoff from central Taoyuan, outlet connecting to the Xinpu drainage","南崁溪左岸農業區梯形明渠整治（累距 320m），改善低坡度農地排水，防止泥砂淤積問題":"Rehabilitation of the trapezoidal open channel in the agricultural area on the left bank of Nankan Creek (station 320 m), improving low-slope farmland drainage and preventing sediment deposition","八德區老舊 PC 圓管汰換（累距 220m），原有管徑不足，汰換為較大口徑改善積水問題":"Replacement of old PC circular pipes in Bade District (station 220 m); the original diameter was insufficient and is replaced with a larger one to relieve ponding","水利技師":"Hydraulic engineer","黃○○":"Huang ○○","林○○":"Lin ○○","陳○○":"Chen ○○","王○○":"Wang ○○","斷面編號":"Section ID","累距 (m)":"Station (m)","斷面型式":"Section type","寬度 B (m)":"Width B (m)","高度 H (m)":"Height H (m)","側坡 z (梯形用)":"Side slope z (trapezoidal only)","坡度 S₀ (m/m)":"Slope S₀ (m/m)","曼寧係數 n":"Manning coefficient n","流量 Q (cms)":"Flow Q (cms)","管底高程 (m)":"Invert elevation (m)","地面高程 (m)":"Ground elevation (m)","曼寧係數建議：混凝土管 0.013、RC箱涵 0.014、泥土渠道 0.025～0.030":"Suggested Manning coefficients: concrete pipe 0.013, RC box culvert 0.014, earth channel 0.025-0.030","取消":"Cancel","確定新增":"Add section","就緒":"Ready","桃園市政府水務局":"Taoyuan City Government Department of Water Resources","桃園市水務局":"Taoyuan City Department of Water Resources","計算":"Calculate","共":"Total","未收斂":"Not converged","溢滿":"Surcharged","急流":"Supercritical flow","(未命名)":"(unnamed)","斷面 B×H":"Section B×H","Fr 數":"Froude number Fr","坡度":"Slope","曼寧":"Manning","流量":"Flow","水深":"Depth","斷面 ":"Sections ","斷面":"section","所有斷面均通過檢核":"All sections pass the checks","個斷面全部符合設計規範要求":"sections all meet the design code requirements","個斷面未通過（NG）":"sections failed (NG)","斷面：":"Sections:","請立即檢查並修正設計參數。":"Check and correct the design parameters immediately.","個斷面需注意（警告）":"sections need attention (warning)","建議複核設計。":"Review of the design is recommended.","個斷面流速過低（V < 0.6 m/s）":"sections have velocity too low (V < 0.6 m/s)","可能造成泥砂淤積，建議增大坡度或縮小斷面":"may cause sediment deposition; increase the slope or reduce the section size","個斷面流速過高（V > 5.0 m/s）":"sections have velocity too high (V > 5.0 m/s)","有侵蝕風險，建議放緩坡度或加大斷面":"are at erosion risk; flatten the slope or enlarge the section","個斷面充滿度 > 85%":"sections have fill ratio > 85%","安全餘裕不足，建議考慮加大斷面尺寸":"have insufficient safety margin; consider enlarging the section","個斷面發生溢滿（Surcharge）":"sections are surcharged","已超過設計容量，需緊急擴充排水系統":"exceed design capacity; the drainage system needs urgent expansion","個斷面為急流（Fr > 1）":"sections are in supercritical flow (Fr > 1)","水流為超臨界流，渠底可能受侵蝕，需設置消能設施":"flow is supercritical and the channel bed may erode; energy dissipation is needed","HGL 水面線逆坡":"HGL water surface adverse slope","請檢查坡度/高程":"check the slope / elevations","EGL 能量線逆坡":"EGL energy line adverse slope","重力流條件下能量不應增加":"energy should not increase under gravity flow","各系統水面線與能量線均單調遞減":"Water surface and energy lines decrease monotonically in all systems","HGL 與 EGL 沿流向正常下降，無逆坡異常":"HGL and EGL fall normally along the flow direction, with no adverse-slope anomaly","系統整體健康度：":"Overall system health:","個斷面）":"sections)","請先載入資料並計算":"Load data and calculate first","正在分析最佳化方案...":"Analyzing optimization options...","流速不足":"Velocity too low","建議增大坡度至":"Increase the slope to","流速過大":"Velocity too high","建議放緩坡度或增大斷面至":"Flatten the slope or enlarge the section to","充滿度過高":"Fill ratio too high","建議加高至":"Increase the height to","或加寬至":"or widen to","發生溢滿":"Surcharged","正常排水":"Normal drainage","建議斷面擴大為":"Enlarge the section to","符合規範":"Meets code","狀態良好":"in good condition","項改善":"improvements","所有斷面均符合規範，無需最佳化":"All sections meet the code; no optimization needed","最佳化分析完成":"Optimization analysis complete","計算完成":"Calculation complete","斷面已新增":"Section added","確定清除所有斷面資料？":"Clear all section data?","已清除所有資料":"All data cleared","已依累距排序":"Sorted by station","載入案例將覆蓋現有資料，確定繼續？":"Loading a case will overwrite the current data. Continue?","已載入：":"Loaded:","問題已填入，點擊按鈕送出":"Question filled in; click a button to send","提示詞已複製！正在開啟 ChatGPT...":"Prompt copied! Opening ChatGPT...","提示詞已複製至剪貼簿":"Prompt copied to clipboard","JSON 已匯出":"JSON exported","CSV 已匯出":"CSV exported","JSON 已載入（":"JSON loaded (","JSON 格式不符":"JSON format not recognized","JSON 解析失敗":"JSON parsing failed","已還原後端存檔（":"Restored backend save (","目前沒有任何斷面資料，請先新增斷面並計算。":"There is no section data yet; add sections and calculate first.","【案件名稱】":"[Project name]","【設計人員】":"[Designer]","【設計重現期】":"[Design return period]","【斷面統計】":"[Section statistics]","【各斷面計算結果】":"[Section calculation results]","（未計算）":"(not calculated)","你是台灣雨水下水道工程設計的 AI 分析助手，名稱為「SS-1DHA AI」，由桃園市政府水務局建置。":"You are an AI analysis assistant for storm sewer engineering design in Taiwan, named \"SS-1DHA AI\", built by the Taoyuan City Government Department of Water Resources.","專業範疇：一維水理計算、曼寧公式、雨水下水道設計（依內政部國土管理署109年12月版設計指南）、水面線分析、弗勞數判別、能量線計算。":"Scope: 1D hydraulic calculation, Manning's equation, storm sewer design (per the December 2020 design guidelines of the National Land Management Agency, Ministry of the Interior), water surface profile analysis, Froude number assessment, and energy line calculation.","以下為本工程計算資料：":"Project calculation data follows:","【分析要求】":"[Analysis request]","【回答規則】":"[Response rules]","1. 全程使用繁體中文，融合工程專業術語":"1. Respond entirely in English, using professional engineering terminology","2. 條列式呈現，簡潔有力":"2. Present in bullet points, concise and direct","3. 若有NG或警告斷面務必點名，並提出具體數值改善建議":"3. Name any NG or warning sections and give concrete numeric improvement recommendations","4. 數值計算請保留3位小數":"4. Keep numeric results to 3 decimal places","5. 如引用規範請標明依據":"5. Cite the basis for any code or standard referenced","累距m":"Station (m)","坡度S0":"Slope S0","粗糙係數n":"Roughness coefficient n","粗糙係數":"Roughness coefficient","弗勞數Fr":"Froude number Fr","弗勞數":"Froude number","狀態":"Status","雨水下水道":"storm sewer","水理分析":"hydraulic analysis","水理":"hydraulic","設計指南":"design guidelines","內政部國土管理署":"National Land Management Agency, Ministry of the Interior","桃園市":"Taoyuan City","桃園":"Taoyuan","台灣":"Taiwan","支線":"branch","排水":"drainage","工程":"project","建議":"Recommendation","檢查":"check","系統":"system","資料":"data","載入":"load","清除":"clear","新增":"add","刪除":"delete","排序":"sort","匯出":"export","匯入":"import","案例":"case","改善":"improvement","設計":"design","規範":"code","結果":"result","分析":"analysis","問題":"problem","尺寸":"size","增大":"increase","縮小":"reduce","放緩":"flatten","正常":"normal","異常":"abnormal","風險":"risk","侵蝕":"erosion","淤積":"deposition","容量":"capacity","安全":"safety","緊急":"urgent","緩流":"subcritical flow","臨界":"critical","流態":"flow regime","匯流":"confluence","寬度":"width","高度":"height","側坡":"side slope","係數":"coefficient","通過":"pass","未通過":"failed","注意":"attention","健康度":"health","整體":"overall","名稱":"name","人員":"personnel","統計":"statistics","提示詞":"prompt","複製":"copy","預覽":"preview","免費":"free","開啟":"open","網站":"website","選擇":"choose","輸入":"enter","點擊":"click","送出":"send","確認":"confirm","確定":"confirm","繼續":"continue","覆蓋":"overwrite","現有":"current","還原":"restore","存檔":"save","後端":"backend","格式":"format","解析":"parsing","失敗":"failed","完成":"complete","良好":"good","符合":"meets","無需":"no need for","最佳化":"optimization","智慧":"smart","助手":"assistant","專業":"professional","完整":"complete","目前":"current","所有":"all","任何":"any","請先":"please first","年":"year"};
+var KEYS=Object.keys(DICT).sort(function(a,b){return b.length-a.length;});
+var lang='zh';
+try{ if(localStorage.getItem(LANG_KEY)==='en') lang='en'; }catch(e){}
+var origText=new WeakMap(), origAttr=new WeakMap();
+var trackedNodes=new Set(), trackedEls=new Set();
+var origTitle=document.title;
+var applying=false;
+
+function cleanup(s){
+  s=s.replace(/，/g,', ').replace(/。/g,'. ').replace(/、/g,', ')
+     .replace(/：/g,': ').replace(/；/g,'; ')
+     .replace(/（/g,' (').replace(/）/g,') ')
+     .replace(/「/g,' "').replace(/」/g,'" ').replace(/『/g,' "').replace(/』/g,'" ')
+     .replace(/【/g,' [').replace(/】/g,'] ')
+     .replace(/《/g,' "').replace(/》/g,'" ')
+     .replace(/／/g,'/').replace(/・/g,' · ').replace(/～/g,'~')
+     .replace(/％/g,'%').replace(/！/g,'! ').replace(/？/g,'? ')
+     .replace(/＝/g,' = ').replace(/＋/g,'+').replace(/－/g,'-')
+     .replace(/｜/g,' | ').replace(/　/g,' ').replace(/…/g,'...');
+  s=s.replace(/[ \t]{2,}/g,' ');
+  s=s.replace(/ ([,.!?;:%\)\]])/g,'$1');
+  s=s.replace(/([\(\[]) /g,'$1');
+  s=s.replace(/ ([\/·~])/g,'$1').replace(/([\/·~]) /g,'$1');
+  s=s.replace(/" ([^"\n]{1,80}) "/g,'"$1"');
+  return s.replace(/ {2,}/g,' ').trim();
+}
+function translate(s){
+  if(!s || !/[一-鿿]/.test(s)) return s;
+  var lead=(s.match(/^\s*/) || [''])[0], trail=(s.match(/\s*$/) || [''])[0];
+  var t=s.trim();
+  if(Object.prototype.hasOwnProperty.call(DICT,t)) return lead+DICT[t]+trail;
+  for(var i=0;i<KEYS.length;i++){
+    var k=KEYS[i];
+    if(t.indexOf(k)!==-1) t=t.split(k).join(' '+DICT[k]+' ');
+  }
+  return lead+cleanup(t)+trail;
+}
+window.__i18nTranslate=translate;
+window.__i18nLang=function(){return lang;};
+
+/* English mode: the AI prompt template, data-context labels and quick
+   questions are translated; the user's own question and project field
+   values are protected and passed through exactly as entered.
+   Stored data (proj + rows) is never modified. */
+if(typeof window.buildFullPrompt==='function'){
+  var origPrompt=window.buildFullPrompt;
+  window.buildFullPrompt=function(){
+    var out=origPrompt.apply(window,arguments);
+    if(lang!=='en' || typeof out!=='string') return out;
+    var protect=[];
+    ['projName','projEng','projReturnP','aiInput'].forEach(function(id){
+      var el=document.getElementById(id);
+      var v=el?el.value.trim():'';
+      if(v.length>1 && /[一-鿿]/.test(v) && protect.indexOf(v)===-1) protect.push(v);
+    });
+    protect.sort(function(a,b){return b.length-a.length;});
+    protect.forEach(function(v,i){ out=out.split(v).join('\uE000'+i+'\uE001'); });
+    out=translate(out);
+    protect.forEach(function(v,i){ out=out.split('\uE000'+i+'\uE001').join(v); });
+    return out;
+  };
+}
+/* quick-question chips fill the textarea in the current language */
+if(typeof window.setQ==='function'){
+  var origSetQ=window.setQ;
+  window.setQ=function(q){
+    return origSetQ.call(window, (lang==='en' && typeof q==='string') ? translate(q) : q);
+  };
+}
+/* toast messages */
+if(typeof window.showToast==='function'){
+  var origToast=window.showToast;
+  window.showToast=function(msg){
+    var args=[].slice.call(arguments);
+    if(lang==='en' && typeof msg==='string') args[0]=translate(msg);
+    return origToast.apply(window,args);
+  };
+}
+/* English mode: CSV export headers/status use translated labels;
+   section data values are exported exactly as stored.
+   JSON export is stored data and is never translated. */
+if(window.Blob){
+  var OrigBlob=window.Blob;
+  window.Blob=function(parts,options){
+    if(lang==='en' && options && /text\/csv/.test(options.type||'') && parts && parts.length){
+      parts=[].slice.call(parts).map(function(p){
+        if(typeof p!=='string') return p;
+        var lines=p.split('\n');
+        if(lines.length) lines[0]=translate(lines[0]);
+        for(var i=1;i<lines.length;i++){
+          lines[i]=lines[i].split('溢滿').join('Surcharged')
+                           .split('急流').join('Supercritical flow ')
+                           .split('未收斂').join('Not converged');
+        }
+        return lines.join('\n');
+      });
+    }
+    return new OrigBlob(parts,options);
+  };
+  window.Blob.prototype=OrigBlob.prototype;
+}
+
+var ATTRS=['title','placeholder','aria-label','alt'];
+function processNode(node){
+  if(node.nodeType===3){
+    if(!node.nodeValue || !/[一-鿿]/.test(node.nodeValue) && !origText.has(node)) return;
+    var p=node.parentNode;
+    if(p && (p.nodeName==='SCRIPT' || p.nodeName==='STYLE' || p.nodeName==='TEXTAREA')) return;
+    if(p && p.closest && (p.closest('#i18n-toggle') || p.closest('#promptPreviewText'))) return;
+    if(!origText.has(node)){ origText.set(node,node.nodeValue); trackedNodes.add(node); }
+    else {
+      var orig=origText.get(node);
+      if(node.nodeValue!==orig && node.nodeValue!==translate(orig)){
+        orig=node.nodeValue; origText.set(node,orig); /* app re-rendered this node */
+      }
+    }
+    var want = lang==='en' ? translate(origText.get(node)) : origText.get(node);
+    if(node.nodeValue!==want) node.nodeValue=want;
+    return;
+  }
+  if(node.nodeType!==1) return;
+  var el=node;
+  if(el.id==='i18n-toggle') return;
+  if(el.nodeName==='SCRIPT' || el.nodeName==='STYLE') return;
+  var map=origAttr.get(el);
+  for(var i=0;i<ATTRS.length;i++){
+    var a=ATTRS[i];
+    if(!el.hasAttribute || !el.hasAttribute(a)) continue;
+    var cur=el.getAttribute(a);
+    if(!map){ map={}; origAttr.set(el,map); trackedEls.add(el); }
+    if(!(a in map)){
+      if(!/[一-鿿]/.test(cur)) continue;
+      map[a]=cur;
+    } else if(cur!==map[a] && cur!==translate(map[a])){
+      map[a]=cur;
+    }
+    var wantA = lang==='en' ? translate(map[a]) : map[a];
+    if(cur!==wantA) el.setAttribute(a,wantA);
+  }
+  if(el.nodeName==='OPTION' && !el.hasAttribute('value')){
+    /* an option's value defaults to its text; pin the original value
+       before translating the label so form/filter values never change */
+    el.setAttribute('value',(el.textContent||'').trim());
+  }
+  if(el.nodeName==='INPUT' && (el.type==='button'||el.type==='submit'||el.type==='reset')){
+    if(!map){ map={}; origAttr.set(el,map); trackedEls.add(el); }
+    if(!('__value' in map)){
+      if(/[一-鿿]/.test(el.value)) map.__value=el.value;
+    }
+    if('__value' in map){
+      var wantV = lang==='en' ? translate(map.__value) : map.__value;
+      if(el.value!==wantV) el.value=wantV;
+    }
+  }
+}
+function walk(root){
+  if(!root) return;
+  processNode(root);
+  if(root.nodeType!==1 && root!==document.body) return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+  var n;
+  while((n=walker.nextNode())) processNode(n);
+}
+var observer=null;
+function observe(){
+  if(!observer){
+    observer=new MutationObserver(function(muts){
+      if(applying) return;
+      applying=true;
+      try{
+        for(var i=0;i<muts.length;i++){
+          var m=muts[i];
+          if(m.type==='characterData') processNode(m.target);
+          else if(m.type==='attributes') processNode(m.target);
+          else for(var j=0;j<m.addedNodes.length;j++) walk(m.addedNodes[j]);
+        }
+      }finally{ applying=false; }
+    });
+  }
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,
+    attributes:true,attributeFilter:ATTRS});
+}
+function applyAll(){
+  applying=true;
+  if(observer) observer.disconnect();
+  try{
+    document.title = lang==='en' ? translate(origTitle) : origTitle;
+    document.documentElement.lang = lang==='en' ? 'en' : 'zh-Hant';
+    walk(document.body);
+    trackedNodes.forEach(function(node){
+      if(!node.isConnected){ trackedNodes.delete(node); return; }
+      var orig=origText.get(node);
+      if(orig!==undefined){
+        var want=lang==='en'?translate(orig):orig;
+        if(node.nodeValue!==want && (node.nodeValue===orig || node.nodeValue===translate(orig)))
+          node.nodeValue=want;
+      }
+    });
+    var btns=document.querySelectorAll('#i18n-toggle button');
+    btns.forEach(function(b){ b.classList.toggle('i18n-on', b.getAttribute('data-lang')===lang); });
+  }finally{
+    applying=false;
+    observe();
+  }
+}
+function setLang(next,redraw){
+  lang=next;
+  try{ localStorage.setItem(LANG_KEY,lang); }catch(e){}
+  if(redraw){
+    /* let the app re-render in the source language first, then translate
+       the fresh DOM; stored data is never modified */
+    try{ if(typeof window.refreshUI==='function') window.refreshUI({chart:true,resultTable:true}); }catch(e){}
+    try{
+      var grid=document.getElementById('optGrid');
+      if(grid && grid.querySelector('.opt-card') && typeof window.runOptimizer==='function') window.runOptimizer();
+    }catch(e){}
+    try{
+      var cm=document.getElementById('caseModal');
+      if(cm && cm.classList.contains('open') && typeof window.openCaseModal==='function') window.openCaseModal();
+    }catch(e){}
+    try{
+      var pv=document.getElementById('promptPreview');
+      var pt=document.getElementById('promptPreviewText');
+      if(pv && pt && pv.style.display==='block' && typeof window.buildFullPrompt==='function')
+        pt.textContent=window.buildFullPrompt();
+    }catch(e){}
+  }
+  applyAll();
+  try{ window.dispatchEvent(new CustomEvent('i18n-languagechange',{detail:{lang:lang}})); }catch(e){}
+  setTimeout(applyAll,300);
+}
+function init(){
+  var wrap=document.createElement('span');
+  wrap.id='i18n-toggle';
+  wrap.setAttribute('role','group');
+  wrap.setAttribute('aria-label','Language / 語言');
+  wrap.innerHTML='<button type="button" data-lang="zh">繁中</button>'+
+                 '<button type="button" data-lang="en">EN</button>';
+  var host=document.querySelector('.header-left');
+  if(host) host.appendChild(wrap); else { wrap.classList.add('i18n-float'); document.body.appendChild(wrap); }
+  wrap.addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-lang]');
+    if(b && b.getAttribute('data-lang')!==lang) setLang(b.getAttribute('data-lang'),true);
+  });
+  applyAll();
+  setTimeout(applyAll,800);
+  setTimeout(applyAll,2500);
+}
+/* translate native dialogs and canvas-drawn labels */
+['alert','confirm','prompt'].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=='function') return;
+  window[name]=function(msg){
+    var args=[].slice.call(arguments);
+    if(lang==='en' && typeof msg==='string') args[0]=translate(msg);
+    return orig.apply(window,args);
+  };
+});
+if(window.CanvasRenderingContext2D){
+  ['fillText','strokeText'].forEach(function(name){
+    var orig=CanvasRenderingContext2D.prototype[name];
+    CanvasRenderingContext2D.prototype[name]=function(text){
+      var args=[].slice.call(arguments);
+      if(lang==='en' && typeof text==='string') args[0]=translate(text);
+      return orig.apply(this,args);
+    };
+  });
+  var origMeasure=CanvasRenderingContext2D.prototype.measureText;
+  CanvasRenderingContext2D.prototype.measureText=function(text){
+    if(lang==='en' && typeof text==='string') text=translate(text);
+    return origMeasure.call(this,text);
+  };
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
+else init();
+})();
+</script>
+
 </body>
 </html>

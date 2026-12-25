@@ -1,11 +1,18 @@
 # SS-1DHA｜雨水下水道水理分析（Storm Sewer Hydraulic Analyzer）
 
+[繁體中文](#繁體中文) | [English](#english)
+
+## 繁體中文
+
 桃園市雨水下水道一維水理分析平台，依內政部國土管理署《雨水下水道設計指南》（109 年 12 月）以曼寧法計算斷面水理。原為單檔 HTML，現改為 Rust axum 單一服務，前端內嵌 binary，案件資料後端持久化。
 
 **創作者：HHHuang**，MIT 授權。
 
-## 功能
+### 功能
 
+- 繁中／EN 即時切換（頁首切換鈕，localStorage 記憶語言）：介面、智慧警示與最佳化建議全文、桃園案例名稱／標籤／說明（專名音譯）、水面線圖 canvas 標籤、toast 與確認對話英譯；選項 value 與儲存資料不變
+- 英文模式匯出：CSV 標籤英文、資料原樣；JSON 為儲存資料本身，不翻譯。AI 提示詞模板、資料標籤與快捷問題英譯，使用者自訂問題與案件欄位值原樣帶入提示詞
+- 案件欄位值（案件名稱／設計人／重現期）屬儲存資料，英文模式仍顯示原值，不改寫存檔
 - 斷面資料輸入（矩形／圓形／梯形）、新增／刪除／依累距排序
 - 曼寧法全部計算：水深、流速、弗勞數、充滿度、能量線／水面線高程、狀態判讀（OK／警告／NG）
 - 計算結果表、水面線圖、智慧警示、最佳化建議
@@ -14,14 +21,14 @@
 - CSV／JSON 匯出、JSON 載入
 - 後端自動存檔：案件與斷面資料自動保存至 `data/state.json`，重新開啟還原
 
-## 架構
+### 架構
 
 - Rust axum 單一服務，預設 `127.0.0.1:8899`
 - systemd socket activation＋閒置 600 秒自動停止（`systemd/` 內附 unit 範例），首次連入自動喚醒
 - 全域記憶體分配器 mimalloc（`--no-default-features` 可關閉）
 - API：`GET /`、`GET /api/health`、`GET/PUT/DELETE /api/state`（上限 10MB、結構驗證、原子寫入）
 
-## 建置與執行
+### 建置與執行
 
 ```bash
 cargo build --release
@@ -33,13 +40,64 @@ cargo build --release
 
 socket activation 部署：將 `systemd/` 兩個 unit 複製至 `~/.config/systemd/user/` 後 `systemctl --user enable --now storm-sewer-analyzer.socket`。
 
-## 限制
+### 限制
 
 - 僅綁本機、無登入驗證；對外提供服務需自行加反向代理與驗證
 - Google Fonts 走 CDN，離線時字型退回系統字型，計算功能不受影響
 - 計算結果為設計輔助，須經專業技師檢核；AI 分析輸出須經專業判斷，不得作為行政處分或設計核定唯一依據
 - 頁首機關標誌已移除，僅保留文字標題
+- 英文介面為字典式即時翻譯；使用者輸入值與儲存資料不翻譯、不改寫
 
-## 授權
+### 授權
 
 MIT License，Copyright (c) HHHuang。設計指南條文著作權歸主管機關，本程式僅依其方法計算。
+
+## English
+
+A 1D hydraulic analysis platform for storm sewers in Taoyuan City. Section hydraulics are computed with Manning's method per the *Storm Sewer Design Guidelines* of the National Land Management Agency, Ministry of the Interior (December 2020). Originally a single-file HTML page, it is now a single Rust axum service with the frontend embedded in the binary and project data persisted on the backend.
+
+**Creator: HHHuang**, MIT License.
+
+### Features
+
+- Instant Traditional Chinese / English toggle (header switch, language remembered in localStorage): the interface, the full smart-alert and optimization text, Taoyuan case names / tags / descriptions (proper names transliterated), canvas labels on the water-surface profile chart, toasts, and confirmation dialogs are translated; option values and stored data never change
+- Exports in English mode: CSV labels in English with data exactly as stored; JSON is the stored data itself and is not translated. The AI prompt template, data labels, and quick questions are translated, while the user's own question and project field values are passed into the prompt exactly as entered
+- Project field values (project name / designer / return period) are stored data, so they still display their original values in English mode and the save file is never rewritten
+- Section data input (rectangular / circular / trapezoidal), add / delete / sort by station
+- Full Manning calculation: depth, velocity, Froude number, fill ratio, energy-line / water-surface elevations, and status checks (OK / warning / NG)
+- Results table, water-surface profile chart, smart alerts, and optimization recommendations
+- One-click loading of real Taoyuan cases (trunk + branches, catchment area about 82 ha)
+- AI analysis: generates a prompt to copy into ChatGPT (no API key needed; this tool does not call any external AI)
+- CSV / JSON export and JSON loading
+- Backend autosave: project and section data are saved automatically to `data/state.json` and restored on reopening
+
+### Architecture
+
+- Single Rust axum service, default `127.0.0.1:8899`
+- systemd socket activation plus automatic stop after 600 idle seconds (example units in `systemd/`); the first connection wakes it up
+- mimalloc global allocator (can be disabled with `--no-default-features`)
+- API: `GET /`, `GET /api/health`, `GET/PUT/DELETE /api/state` (10 MB limit, structure validation, atomic write)
+
+### Build and run
+
+```bash
+cargo build --release
+./target/release/storm-sewer-analyzer
+# open http://127.0.0.1:8899
+```
+
+Environment variables: `BIND_ADDR` (default `127.0.0.1:8899`), `DATA_DIR` (default `data`), `IDLE_TIMEOUT_SECS` (default 600, 0 means always resident).
+
+Socket-activation deployment: copy the two units in `systemd/` to `~/.config/systemd/user/`, then run `systemctl --user enable --now storm-sewer-analyzer.socket`.
+
+### Limitations
+
+- Binds to localhost only, with no login; add your own reverse proxy and authentication before exposing it externally
+- Google Fonts load from a CDN; offline, fonts fall back to system fonts and calculations are unaffected
+- Results are a design aid and must be checked by a licensed professional engineer; AI analysis output requires professional judgment and must not be the sole basis for administrative action or design approval
+- The agency logo in the header has been removed; only the text title remains
+- The English interface is dictionary-based instant translation; user-entered values and stored data are neither translated nor rewritten
+
+### License
+
+MIT License, Copyright (c) HHHuang. Copyright in the design guideline text belongs to the competent authority; this program only calculates by its method.
