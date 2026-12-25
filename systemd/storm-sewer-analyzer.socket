@@ -1,0 +1,8 @@
+[Unit]
+Description=storm-sewer-analyzer socket
+
+[Socket]
+ListenStream=127.0.0.1:8899
+
+[Install]
+WantedBy=sockets.target

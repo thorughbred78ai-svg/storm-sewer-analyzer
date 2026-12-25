@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a4fa0">
+<title>SS-1DHA｜雨水下水道水理分析</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+
+:root {
+  --bg:#f0f2f7; --surface:#fff; --surface2:#f5f7fc; --surface3:#eef1f8;
+  --border:#d0d7e6; --border2:#e4e8f2;
+  --text:#1a1f2e; --text2:#4a5568; --text3:#8a96b8;
+  --accent:#1a4fa0; --accent2:#2563eb; --accent3:#0f3375;
+  --ok:#16a34a; --ok-bg:#dcfce7; --ok-bd:#86efac;
+  --warn:#ca8a04; --warn-bg:#fef9c3; --warn-bd:#fde68a;
+  --ng:#dc2626; --ng-bg:#fee2e2; --ng-bd:#fca5a5;
+  --ai:#7c3aed; --ai2:#6d28d9; --ai-bg:#ede9fe;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'Noto Sans TC','IBM Plex Sans',sans-serif;
+  --radius:8px; --shadow:0 2px 12px rgba(26,79,160,0.08);
+  --hh:58px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;padding-bottom:60px}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,var(--accent3) 0%,var(--accent) 60%,#1e5ec0 100%);
+  color:#fff;padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:var(--hh);border-bottom:3px solid var(--accent3);
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 2px 16px rgba(0,0,0,0.18);
+}
+.header-left{display:flex;align-items:center;gap:10px;min-width:0}
+.header-titles{display:flex;flex-direction:column;gap:2px;min-width:0}
+.header-logo{font-family:var(--mono);font-size:13px;font-weight:700;color:#c8d8ff;letter-spacing:.06em;white-space:nowrap}
+.header-title{font-size:13px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex-shrink:0}
+.header-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);padding:2px 8px;border-radius:3px;font-size:10px;font-family:var(--mono);color:#c8d8ff;white-space:nowrap}
+.header-meta{font-size:9.5px;color:rgba(255,255,255,.4);font-family:var(--mono);text-align:right}
+.header-devinfo{display:flex;gap:10px;font-family:var(--mono);font-size:9px;color:rgba(255,255,255,.35)}
+.header-devinfo span{color:rgba(255,255,255,.6)}
+
+/* ── TABS ── */
+.tabs{background:var(--surface);border-bottom:2px solid var(--border2);display:flex;position:sticky;top:var(--hh);z-index:150;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:10px 18px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .15s;display:flex;align-items:center;gap:6px}
+.tab:hover{color:var(--text2);background:var(--surface2)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:700}
+.tab-icon{font-size:15px}
+
+/* ── TOOLBAR ── */
+.toolbar{background:var(--surface);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--sans);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .12s;white-space:nowrap;user-select:none}
+.btn:hover{background:var(--surface2);border-color:#a0b0d0;transform:translateY(-1px)}
+.btn:active{transform:translateY(0);opacity:.85}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-primary:hover{background:var(--accent2);border-color:var(--accent2)}
+.btn-success{background:#16a34a;color:#fff;border-color:#16a34a}
+.btn-success:hover{background:#15803d}
+.btn-ai{background:var(--ai);color:#fff;border-color:var(--ai)}
+.btn-ai:hover{background:var(--ai2)}
+.btn-sample{background:#0891b2;color:#fff;border-color:#0891b2}
+.btn-sample:hover{background:#0e7490}
+.btn-warn{background:#dc2626;color:#fff;border-color:#dc2626}
+.btn-warn:hover{background:#b91c1c}
+.toolbar-sep{width:1px;height:26px;background:var(--border);margin:0 3px;flex-shrink:0}
+
+/* ── PROJECT BAR ── */
+.project-bar{background:var(--surface2);border-bottom:1px solid var(--border2);padding:7px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.project-field{display:flex;align-items:center;gap:5px;font-size:12px}
+.project-field label{color:var(--text3);font-weight:600;white-space:nowrap;font-size:11px}
+.project-field input{border:1px solid var(--border);background:var(--surface);padding:4px 8px;border-radius:4px;font-family:var(--sans);font-size:12px;color:var(--text);width:130px;transition:border-color .15s}
+.project-field input:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 2px rgba(37,99,235,.1)}
+
+/* ── TAB PANELS ── */
+.tab-panel{display:none;padding:12px 14px;flex-direction:column;gap:12px}
+.tab-panel.active{display:flex}
+
+/* ── PANEL ── */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.panel-header{background:linear-gradient(to bottom,#f8f9fb,#f2f4f9);border-bottom:1px solid var(--border2);padding:8px 14px;display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-size:12.5px;font-weight:700;color:var(--text);letter-spacing:.02em;display:flex;align-items:center;gap:7px}
+
+/* ── TABLE ── */
+.table-wrap{overflow-x:auto;max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11px}
+thead tr{background:#eaeff8;position:sticky;top:0;z-index:10}
+thead th{border:1px solid var(--border);padding:5px 6px;text-align:center;font-weight:700;color:var(--text2);font-size:10px;white-space:nowrap}
+thead th .unit{display:block;font-weight:400;color:var(--text3);font-size:9px;margin-top:1px}
+.th-grp{background:var(--accent)!important;color:rgba(255,255,255,.9);font-size:9.5px;font-weight:700;letter-spacing:.06em}
+tbody tr{transition:background .08s}
+tbody tr:hover{background:#f0f5ff}
+tbody tr:nth-child(even){background:#fafbfd}
+td{border:1px solid var(--border2);padding:2px 3px;vertical-align:middle}
+td input,td select{width:100%;border:none;background:transparent;font-family:var(--mono);font-size:11px;color:var(--text);padding:2px 3px;text-align:right;outline:none;min-width:48px}
+td select{text-align:left;cursor:pointer}
+td input:focus,td select:focus{background:#eef4ff;border-radius:2px}
+.td-r{background:#f8fbff;color:#3a5a9a}
+.td-r input{color:#3a5a9a;font-weight:600}
+.s-ok{background:var(--ok-bg)!important;color:var(--ok);font-weight:700;text-align:center;font-size:10px}
+.s-warn{background:var(--warn-bg)!important;color:var(--warn);font-weight:700;text-align:center;font-size:10px}
+.s-ng{background:var(--ng-bg)!important;color:var(--ng);font-weight:700;text-align:center;font-size:10px}
+.s-none{color:var(--text3);text-align:center;font-size:10px}
+.td-act{text-align:center;width:26px}
+.btn-del{background:none;border:none;color:#bbc3d6;cursor:pointer;font-size:14px;padding:1px 3px;border-radius:2px;transition:color .1s;line-height:1}
+.btn-del:hover{color:var(--ng)}
+.conv-warn{display:inline-block;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);border-radius:3px;padding:1px 4px;font-size:9px;font-weight:700}
+
+/* ── MOBILE CARDS (shown on small screens) ── */
+.mobile-cards{display:none;flex-direction:column;gap:10px;padding:10px 12px}
+.mobile-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.mc-header{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border2);background:var(--surface2)}
+.mc-id{font-weight:700;font-size:13px;color:var(--accent)}
+.mc-body{padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mc-field{display:flex;flex-direction:column;gap:2px}
+.mc-label{font-size:10px;color:var(--text3);font-weight:600}
+.mc-val{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text)}
+.mc-val.good{color:var(--ok)}
+.mc-val.bad{color:var(--ng)}
+.mc-val.warn{color:var(--warn)}
+.mc-input-row{padding:8px 12px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px solid var(--border2)}
+.mc-inp-field{display:flex;flex-direction:column;gap:2px}
+.mc-inp-label{font-size:10px;color:var(--text3)}
+.mc-inp-field input,.mc-inp-field select{border:1px solid var(--border);border-radius:4px;padding:5px 6px;font-size:12px;font-family:var(--mono);background:var(--surface2);width:100%;color:var(--text)}
+.mc-inp-field input:focus,.mc-inp-field select:focus{outline:none;border-color:var(--accent2);background:#fff}
+.mc-status{padding:5px 12px;font-size:11px;font-weight:700;text-align:center}
+.mc-status.ok{background:var(--ok-bg);color:var(--ok)}
+.mc-status.warn{background:var(--warn-bg);color:var(--warn)}
+.mc-status.ng{background:var(--ng-bg);color:var(--ng)}
+
+@media(max-width:768px){
+  .table-wrap table{display:none}
+  .mobile-cards{display:flex}
+  .header-devinfo{display:none}
+  .header-title{font-size:11px}
+  .header-logo{font-size:11px}
+}
+@media(max-width:480px){
+  .header-right .header-meta{display:none}
+  .btn{padding:7px 9px;font-size:11.5px}
+}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;padding:10px 12px}
+.stat-card{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:8px 10px;transition:transform .12s,box-shadow .12s;cursor:default}
+.stat-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,79,160,.1)}
+.stat-label{font-size:10px;color:var(--text3);font-weight:600;margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.stat-val{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--text)}
+.stat-unit{font-size:10px;color:var(--text3)}
+
+/* ── CHART ── */
+.chart-container{padding:10px 14px 4px}
+canvas{display:block;width:100%;border-radius:4px}
+.chart-legend{display:flex;gap:14px;padding:6px 14px 10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2)}
+.legend-line{width:22px;height:3px;border-radius:2px}
+
+/* ── AI PANEL ── */
+.ai-panel{background:linear-gradient(135deg,#faf7ff,#f3f0ff);border:1px solid #c4b5fd;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.ai-header{background:linear-gradient(90deg,var(--ai),#8b5cf6);padding:8px 14px;display:flex;align-items:center;gap:8px}
+.ai-title{font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px}
+.ai-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+
+
+.ai-msg{background:#fff;border:1px solid #ddd6fe;border-radius:6px;padding:10px 12px;font-size:12.5px;line-height:1.7;color:var(--text)}
+.ai-msg strong{color:var(--ai);font-weight:700}
+
+
+
+.ai-input-row{display:flex;gap:8px;align-items:flex-end}
+.ai-input{flex:1;border:1px solid #c4b5fd;border-radius:6px;padding:9px 12px;font-size:12.5px;font-family:var(--sans);color:var(--text);background:#fff;resize:none;min-height:40px;max-height:100px;transition:border-color .15s}
+.ai-input:focus{outline:none;border-color:var(--ai);box-shadow:0 0 0 2px rgba(124,58,237,.1)}
+
+
+
+.ai-divider{border:none;border-top:1px dashed #ddd6fe;margin:4px 0}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ai-chip{background:#ede9fe;color:var(--ai);border:1px solid #c4b5fd;border-radius:20px;padding:4px 12px;font-size:11.5px;cursor:pointer;font-weight:500;transition:all .12s}
+.ai-chip:hover{background:var(--ai);color:#fff}
+
+/* ── SMART ALERT ── */
+.smart-alerts{display:flex;flex-direction:column;gap:6px;padding:8px 12px}
+.alert-item{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-radius:6px;font-size:12px;border:1px solid transparent}
+.alert-item.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:#15803d}
+.alert-item.warn{background:var(--warn-bg);border-color:var(--warn-bd);color:#92400e}
+.alert-item.ng{background:var(--ng-bg);border-color:var(--ng-bd);color:#991b1b}
+.alert-item.info{background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8}
+.alert-icon{font-size:16px;flex-shrink:0;line-height:1.4}
+.alert-content{flex:1}
+.alert-title{font-weight:700;margin-bottom:2px}
+.alert-desc{font-size:11px;opacity:.85;line-height:1.5}
+
+/* ── OPTIMIZER ── */
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:10px 12px}
+.opt-card{background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:10px 12px}
+.opt-card-title{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.opt-row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;margin-bottom:4px}
+.opt-before{color:var(--text3);font-family:var(--mono)}
+.opt-arrow{color:var(--ok);font-weight:700;font-size:13px}
+.opt-after{color:var(--ok);font-family:var(--mono);font-weight:700}
+.opt-badge{display:inline-block;background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok-bd);border-radius:3px;padding:1px 6px;font-size:10px;font-weight:700}
+.opt-badge.ng{background:var(--ng-bg);color:var(--ng);border-color:var(--ng-bd)}
+.opt-badge.warn{background:var(--warn-bg);color:var(--warn);border-color:var(--warn-bd)}
+
+/* ── STATUSBAR ── */
+.statusbar{background:#1a1f2e;color:#8a96b8;padding:5px 16px;font-family:var(--mono);font-size:11px;display:flex;align-items:center;gap:14px;border-top:1px solid #2a3040;position:fixed;bottom:0;left:0;right:0;z-index:300}
+.sb-ok{color:#4ade80}.sb-warn{color:#facc15}.sb-ng{color:#f87171}.sb-msg{color:#c8d0e8}
+.sb-right{margin-left:auto;color:#3a4560;font-size:10px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:50px;right:16px;background:#1a1f2e;color:#e0e8ff;padding:10px 16px;border-radius:8px;font-size:12px;font-family:var(--mono);z-index:9999;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;border-left:3px solid #4ade80;max-width:300px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{border-left-color:#f87171}
+.toast.ai{border-left-color:#a78bfa}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);box-shadow:0 20px 60px rgba(0,0,0,.2);max-width:520px;width:100%;max-height:85vh;overflow:auto}
+.modal-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface2)}
+.modal-title{font-size:14px;font-weight:700;color:var(--text)}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text3);line-height:1;padding:2px 6px;border-radius:4px}
+.modal-close:hover{background:var(--surface3);color:var(--text)}
+.modal-body{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.form-row{display:flex;gap:10px;flex-wrap:wrap}
+.form-field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:120px}
+.form-field label{font-size:11px;font-weight:600;color:var(--text2)}
+.form-field input,.form-field select{border:1px solid var(--border);border-radius:5px;padding:7px 10px;font-family:var(--sans);font-size:13px;color:var(--text);background:var(--surface)}
+.form-field input:focus,.form-field select:focus{outline:none;border-color:var(--accent2)}
+.form-note{font-size:11px;color:var(--text3);background:var(--surface2);padding:7px 10px;border-radius:5px;border-left:3px solid var(--border)}
+.modal-footer{padding:10px 18px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;background:var(--surface2)}
+
+/* ── CASE CARD ── */
+.case-card{
+  border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;
+  cursor:pointer;transition:box-shadow .15s,transform .15s;background:var(--surface);
+}
+.case-card:hover{box-shadow:0 4px 16px rgba(26,79,160,.15);transform:translateY(-2px);border-color:var(--accent2)}
+.case-card-header{
+  padding:10px 14px;background:linear-gradient(90deg,#eef3fb,#f5f8ff);
+  border-bottom:1px solid var(--border2);display:flex;align-items:center;justify-content:space-between;
+}
+.case-card-title{font-size:13px;font-weight:700;color:var(--accent)}
+.case-card-tags{display:flex;gap:5px;flex-wrap:wrap}
+.case-tag{
+  font-size:10px;font-weight:600;padding:2px 7px;border-radius:10px;
+  background:var(--accent);color:#fff;white-space:nowrap;
+}
+.case-tag.green{background:#16a34a}
+.case-tag.purple{background:#7c3aed}
+.case-tag.orange{background:#ea580c}
+.case-card-body{padding:9px 14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.case-stat{font-size:11px;color:var(--text2)}
+.case-stat strong{display:block;font-family:var(--mono);font-size:12px;color:var(--text);font-weight:700}
+.case-card-footer{padding:7px 14px;background:var(--surface2);border-top:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:space-between}
+.case-card-desc{font-size:11px;color:var(--text3);font-style:italic}
+
+input[type=file]{display:none}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--surface2)}
+::-webkit-scrollbar-thumb{background:#c4cad6;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#a0aab8}
+
+/* ── FAB (mobile) ── */
+.fab{display:none;position:fixed;bottom:70px;right:16px;z-index:400;width:52px;height:52px;border-radius:50%;background:var(--accent);color:#fff;border:none;font-size:22px;cursor:pointer;box-shadow:0 4px 16px rgba(26,79,160,.4);align-items:center;justify-content:center;transition:transform .15s}
+.fab:hover{transform:scale(1.08)}
+@media(max-width:768px){.fab{display:flex}}
+</style>
+</head>
+<body>
+<script>
+// 原版 showToast 未定義（多處呼叫），於 Rust 版補齊
+window.showToast=function(msg){
+  let t=document.getElementById('ssaToast');
+  if(!t){ t=document.createElement('div'); t.id='ssaToast';
+    t.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1a4fa0;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.3);opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center';
+    document.body.appendChild(t); }
+  t.textContent=msg; t.style.opacity='1';
+  clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity='0',2600);
+};
+</script>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="header-titles">
+      <span class="header-logo">SS-1DHA &nbsp;·&nbsp; 一維水理分析工具</span>
+      <span class="header-title">桃園市雨水下水道 水理分析平台</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="header-badge">v3.0 · AI智慧版 · 曼寧法</span>
+    <div class="header-meta">依內政部國土管理署雨水下水道設計指南（109年12月）</div>
+    <div class="header-devinfo">
+      開發軟件：<span>Claude</span>&nbsp;&nbsp;開發者：<span>HHHuang</span>&nbsp;&nbsp;開發日期：<span>2026/03/26</span>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs" id="mainTabs">
+  <div class="tab active" onclick="switchTab('data')" data-tab="data"><span class="tab-icon">📋</span>資料輸入</div>
+  <div class="tab" onclick="switchTab('results')" data-tab="results"><span class="tab-icon">📊</span>計算結果</div>
+  <div class="tab" onclick="switchTab('chart')" data-tab="chart"><span class="tab-icon">📈</span>水面線圖</div>
+  <div class="tab" onclick="switchTab('ai')" data-tab="ai"><span class="tab-icon">🤖</span>AI智慧分析</div>
+  <div class="tab" onclick="switchTab('alerts')" data-tab="alerts"><span class="tab-icon">🔔</span>智慧警示</div>
+  <div class="tab" onclick="switchTab('optimize')" data-tab="optimize"><span class="tab-icon">⚡</span>最佳化建議</div>
+</div>
+
+<!-- PROJECT BAR -->
+<div class="project-bar">
+  <div class="project-field"><label>案件</label><input type="text" id="projName" value="雨水下水道改善工程" placeholder="案件名稱"></div>
+  <div class="project-field"><label>設計人</label><input type="text" id="projEng" value="" placeholder="工程師"></div>
+  <div class="project-field"><label>重現期</label><input type="text" id="projReturnP" value="10 年" placeholder="重現期"></div>
+  <div class="project-field"><label>日期</label><input type="text" id="projDate" value="" placeholder="YYYY/MM/DD"></div>
+  <div id="caseTag" style="display:flex;align-items:center;gap:6px;margin-left:auto;flex-shrink:0">
+    <span style="background:linear-gradient(90deg,#1a4fa0,#2563eb);color:#fff;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:.04em;white-space:nowrap">📌 真實情境案例</span>
+    <span style="font-size:10px;color:var(--text3);white-space:nowrap">幹線＋支線A＋支線B｜集水面積≈82 ha</span>
+  </div>
+</div>
+
+<!-- ═══════ TAB: DATA INPUT ═══════ -->
+<div class="tab-panel active" id="panel-data">
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openAddModal()">＋ 新增斷面</button>
+    <button class="btn btn-success" onclick="calcAll()">⟳ 全部計算</button>
+    <button class="btn btn-sample" onclick="openCaseModal()">📂 桃園真實案例</button>
+    <div class="toolbar-sep"></div>
+    <button class="btn" onclick="sortByStation()">↕ 依累距排序</button>
+    <button class="btn btn-warn" onclick="clearAll()">✕ 清除全部</button>
+    <div class="toolbar-sep"></div>
+    <button class="btn" onclick="exportCSV()">⬇ CSV</button>
+    <button class="btn" onclick="exportJSON()">⬇ JSON</button>
+    <button class="btn" onclick="document.getElementById('fileInput').click()">⬆ 載入 JSON</button>
+    <input type="file" id="fileInput" accept=".json" onchange="importJSON(event)">
+  </div>
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📋 斷面資料表</span>
+      <span style="font-size:11px;color:var(--text3);font-family:var(--mono)" id="rowCount">0 個斷面</span>
+    </div>
+    <div class="table-wrap">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th rowspan="2" class="th-grp">操作</th>
+            <th colspan="9" class="th-grp">■ 輸入參數</th>
+            <th colspan="8" class="th-grp">■ 計算結果</th>
+            <th colspan="2" class="th-grp">■ 高程</th>
+            <th rowspan="2" class="th-grp">Fr</th>
+            <th rowspan="2" class="th-grp">收斂</th>
+            <th rowspan="2" class="th-grp">檢核結果</th>
+          </tr>
+          <tr>
+            <th>編號</th>
+            <th>累距<span class="unit">m</span></th>
+            <th>型式</th>
+            <th>寬B<span class="unit">m</span></th>
+            <th>高H<span class="unit">m</span></th>
+            <th>坡度S₀</th>
+            <th>曼寧n</th>
+            <th>流量Q<span class="unit">cms</span></th>
+            <th>側坡z</th>
+            <th>水深y<span class="unit">m</span></th>
+            <th>流速V<span class="unit">m/s</span></th>
+            <th>水面寬T<span class="unit">m</span></th>
+            <th>水力半徑R<span class="unit">m</span></th>
+            <th>水力坡降Sf</th>
+            <th>能量線EL<span class="unit">m</span></th>
+            <th>水位WL<span class="unit">m</span></th>
+            <th>充滿度</th>
+            <th>管底高程<span class="unit">m</span></th>
+            <th>地面高程<span class="unit">m</span></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <!-- Mobile cards -->
+      <div class="mobile-cards" id="mobileCards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB: RESULTS ═══════ -->
+<div class="tab-panel" id="panel-results">
+  <div class="panel">
+    <div class="panel-header"><span class="panel-title">📊 統計摘要</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">斷面總數</div><div class="stat-val" id="st-n">—</div></div>
+      <div class="stat-card"><div class="stat-label">最大流速</div><div class="stat-val" id="st-vmax">—</div><span class="stat-unit">m/s</span></div>
+      <div class="stat-card"><div class="stat-label">最小流速</div><div class="stat-val" id="st-vmin">—</div><span class="stat-unit">m/s</span></div>
+      <div class="stat-card"><div class="stat-label">平均流速</div><div class="stat-val" id="st-vavg">—</div><span class="stat-unit">m/s</span></div>
+      <div class="stat-card"><div class="stat-label">最大水深</div><div class="stat-val" id="st-ymax">—</div><span class="stat-unit">m</span></div>
+      <div class="stat-card"><div class="stat-label">最大充滿度</div><div class="stat-val" id="st-fill">—</div><span class="stat-unit">%</span></div>
+      <div class="stat-card"><div class="stat-label">最大Fr</div><div class="stat-val" id="st-frmax">—</div></div>
+      <div class="stat-card"><div class="stat-label" style="color:var(--ok)">✓ OK</div><div class="stat-val" id="st-ok" style="color:var(--ok)">—</div></div>
+      <div class="stat-card"><div class="stat-label" style="color:var(--warn)">⚠ 警告</div><div class="stat-val" id="st-warn" style="color:var(--warn)">—</div></div>
+      <div class="stat-card"><div class="stat-label" style="color:var(--ng)">✕ NG</div><div class="stat-val" id="st-ng" style="color:var(--ng)">—</div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><span class="panel-title">📋 詳細結果表</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>編號</th><th>累距(m)</th><th>型式</th><th>Q(cms)</th><th>y(m)</th>
+            <th>V(m/s)</th><th>Fr</th><th>充滿度</th><th>Sf</th><th>WL(m)</th><th>EL(m)</th><th>檢核</th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB: CHART ═══════ -->
+<div class="tab-panel" id="panel-chart">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">📈 水面線 / 能量線剖面圖（HGL / EGL Profile）</span>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:11px;color:var(--text3)">各系統獨立子圖，垂直排列</span>
+        <button class="btn btn-primary" onclick="drawChart()" style="padding:4px 10px;font-size:11px">🔄 重繪</button>
+      </div>
+    </div>
+    <div class="chart-container" style="overflow-y:auto;max-height:80vh;padding:14px 16px">
+      <canvas id="profileChart"></canvas>
+    </div>
+    <div class="chart-legend">
+      <div class="legend-item"><div class="legend-line" style="background:#1a4fa0"></div>管頂高程</div>
+      <div class="legend-item"><div class="legend-line" style="background:#94a3b8;border-top:2px dashed #94a3b8;height:0"></div>管底高程</div>
+      <div class="legend-item"><div class="legend-line" style="background:#2563eb;height:3px"></div>HGL 水面線（幹線）</div>
+      <div class="legend-item"><div class="legend-line" style="background:#f97316;height:3px"></div>HGL 水面線（支線A）</div>
+      <div class="legend-item"><div class="legend-line" style="background:#8b5cf6;height:3px"></div>HGL 水面線（支線B）</div>
+      <div class="legend-item"><div class="legend-line" style="background:#dc2626;height:2px"></div>EGL 能量線</div>
+      <div class="legend-item"><div style="width:10px;height:10px;background:#dc2626;clip-path:polygon(50% 0%,0% 100%,100% 100%);margin-right:2px"></div>HGL 逆坡警示</div>
+      <div class="legend-item"><div style="width:10px;height:10px;background:#ea580c;clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);margin-right:2px"></div>EGL 逆坡警示</div>
+      <div style="font-size:10px;color:var(--text3);margin-left:auto;font-style:italic">各排水系統獨立子圖，避免不同支線混排造成誤判</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB: AI ═══════ -->
+<div class="tab-panel" id="panel-ai">
+  <div class="ai-panel">
+    <div class="ai-header">
+      <div class="ai-title">🤖 AI 智慧水理分析助手</div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div style="background:#10a37f;color:#fff;font-size:10px;font-weight:700;padding:2px 10px;border-radius:10px;letter-spacing:.04em">ChatGPT 免費版</div>
+        <div style="font-size:10px;color:rgba(255,255,255,.55)">無需 API Key · 開啟 ChatGPT 網站</div>
+      </div>
+    </div>
+    <div class="ai-body">
+
+      <!-- 使用說明 -->
+      <div class="ai-msg">
+        👋 本功能採用 <strong>ChatGPT 免費版</strong>（chatgpt.com），<strong>無需 API Key，完全免費</strong>。<br><br>
+        <strong>使用方式：</strong><br>
+        ① 選擇或輸入分析問題<br>
+        ② 點擊「📋 複製提示詞並開啟 ChatGPT」<br>
+        ③ 在 ChatGPT 視窗中按 <kbd style="background:#e5e7eb;padding:1px 5px;border-radius:3px;font-size:11px">Ctrl+V</kbd> 貼上，送出即可<br><br>
+        提示詞已自動包含本案<strong>完整工程計算資料</strong>，ChatGPT 可直接進行專業分析 💡
+      </div>
+
+      <!-- 快捷問題晶片 -->
+      <div style="font-size:11px;font-weight:700;color:var(--ai);margin-bottom:4px">📌 快捷問題（點選後自動填入）</div>
+      <div class="ai-chips" id="aiChips">
+        <div class="ai-chip" onclick="setQ('幫我全面分析目前所有斷面的水理計算結果，找出問題並提出具體改善建議')">📊 全面分析</div>
+        <div class="ai-chip" onclick="setQ('找出流速異常的斷面（V<0.6 m/s 或 V>5.0 m/s），說明原因並建議修正坡度或斷面尺寸')">⚡ 流速診斷</div>
+        <div class="ai-chip" onclick="setQ('哪些斷面充滿度超過 85%？請計算建議的加大尺寸（B 或 H）使充滿度降至 80% 以下')">💧 充滿度檢核</div>
+        <div class="ai-chip" onclick="setQ('依曼寧公式分析各斷面現有坡度是否合理，並建議最佳坡度範圍')">📐 坡度優化</div>
+        <div class="ai-chip" onclick="setQ('解釋各斷面的弗勞數 Fr 代表的流態（緩流/臨界/急流），並說明工程意義')">🌊 流態分析</div>
+        <div class="ai-chip" onclick="setQ('請以工程報告格式產生本案水理計算摘要，包含：工程概述、計算方法、各系統成果、問題斷面、改善建議')">📄 產出報告</div>
+        <div class="ai-chip" onclick="setQ('分析幹線（MD）與支線（BA、BB）各系統的水力條件差異，並評估匯流口設計是否合理')">🔀 匯流分析</div>
+        <div class="ai-chip" onclick="setQ('若本案設計流量增加 20%（模擬極端降雨），哪些斷面會首先出現問題？建議因應對策')">🌧️ 極端降雨情境</div>
+      </div>
+
+      <hr class="ai-divider">
+
+      <!-- 自訂問題輸入 -->
+      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px">✏️ 自訂問題</div>
+      <div class="ai-input-row">
+        <textarea class="ai-input" id="aiInput" placeholder="輸入您的問題，例如：分析 MD-05 斷面為何充滿度偏高..." rows="2"
+          oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+      </div>
+
+      <!-- 主要操作按鈕 -->
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <button class="ai-send" style="flex:1;min-width:200px;font-size:13px;padding:11px 16px;border-radius:8px" onclick="copyAndOpenChatGPT()">
+          📋 複製提示詞並開啟 ChatGPT
+        </button>
+        <button onclick="copyPromptOnly()" style="background:#fff;color:var(--ai);border:1.5px solid var(--ai);border-radius:8px;padding:11px 14px;font-size:12px;cursor:pointer;font-weight:600;white-space:nowrap;transition:all .12s" onmouseover="this.style.background='#ede9fe'" onmouseout="this.style.background='#fff'">
+          📄 僅複製提示詞
+        </button>
+        <button onclick="previewPrompt()" style="background:#fff;color:var(--text2);border:1px solid var(--border);border-radius:8px;padding:11px 14px;font-size:12px;cursor:pointer;font-weight:500;white-space:nowrap;transition:all .12s" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='#fff'">
+          👁 預覽提示詞
+        </button>
+      </div>
+
+      <!-- 提示詞預覽區 -->
+      <div id="promptPreview" style="display:none;margin-top:8px">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">
+          <span>📋 提示詞預覽（將複製此內容至 ChatGPT）</span>
+          <button onclick="document.getElementById('promptPreview').style.display='none'" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px">✕</button>
+        </div>
+        <pre id="promptPreviewText" style="background:#f8f9fb;border:1px solid var(--border2);border-radius:6px;padding:10px 12px;font-size:10.5px;font-family:var(--mono);color:var(--text2);white-space:pre-wrap;max-height:300px;overflow-y:auto;line-height:1.6"></pre>
+      </div>
+
+      <!-- 操作流程說明 -->
+      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:6px;padding:10px 12px;margin-top:6px">
+        <div style="font-size:11px;font-weight:700;color:#15803d;margin-bottom:4px">✅ 操作流程</div>
+        <div style="font-size:11px;color:#166534;line-height:1.8">
+          1️⃣ 先執行「⟳ 全部計算」確保資料最新<br>
+          2️⃣ 選擇快捷問題或輸入自訂問題<br>
+          3️⃣ 點擊「📋 複製提示詞並開啟 ChatGPT」<br>
+          4️⃣ ChatGPT 網頁開啟後，在對話框按 <kbd style="background:#d1fae5;padding:1px 5px;border-radius:3px">Ctrl+V</kbd>（Mac: ⌘V）貼上<br>
+          5️⃣ 送出後即可獲得專業水理分析 🎉
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB: ALERTS ═══════ -->
+<div class="tab-panel" id="panel-alerts">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">🔔 智慧警示系統</span>
+      <button class="btn btn-success" onclick="calcAll();switchTab('alerts')" style="padding:4px 10px;font-size:11px">重新分析</button>
+    </div>
+    <div class="smart-alerts" id="smartAlerts">
+      <div class="alert-item info"><span class="alert-icon">ℹ️</span><div class="alert-content"><div class="alert-title">尚無資料</div><div class="alert-desc">請先載入資料並執行計算</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TAB: OPTIMIZE ═══════ -->
+<div class="tab-panel" id="panel-optimize">
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">⚡ 智慧最佳化建議引擎</span>
+      <button class="btn btn-ai" onclick="runOptimizer()" style="padding:4px 10px;font-size:11px">🤖 執行分析</button>
+    </div>
+    <div class="opt-grid" id="optGrid">
+      <div style="padding:20px;color:var(--text3);font-size:12px;grid-column:1/-1;text-align:center">
+        請先計算後點擊「執行分析」生成最佳化建議
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CASE PICKER MODAL -->
+<div class="modal-overlay" id="caseModal">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header" style="background:linear-gradient(90deg,var(--accent3),var(--accent));color:#fff">
+      <span class="modal-title" style="color:#fff;font-size:15px">📂 桃園市真實工程案例</span>
+      <button class="modal-close" onclick="closeModal('caseModal')" style="color:rgba(255,255,255,.7)">✕</button>
+    </div>
+    <div class="modal-body" style="gap:8px;padding:14px 16px">
+      <div style="font-size:12px;color:var(--text3);background:var(--surface2);padding:7px 10px;border-radius:5px;border-left:3px solid var(--accent)">
+        以下為桃園市水務局真實情境模擬案例，資料依據桃園市雨型、土地利用現況及設計指南建置，適用於教育訓練與工具展示。
+      </div>
+      <div id="caseList" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('caseModal')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">➕ 新增斷面</span>
+      <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-field"><label>斷面編號</label><input type="text" id="m-id" placeholder="S01"></div>
+        <div class="form-field"><label>累距 (m)</label><input type="number" id="m-sta" value="0" step="1"></div>
+        <div class="form-field"><label>斷面型式</label>
+          <select id="m-shape">
+            <option value="rect">矩形</option>
+            <option value="circle">圓形</option>
+            <option value="trap">梯形</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>寬度 B (m)</label><input type="number" id="m-B" value="1.0" step="0.1"></div>
+        <div class="form-field"><label>高度 H (m)</label><input type="number" id="m-H" value="1.2" step="0.1"></div>
+        <div class="form-field"><label>側坡 z (梯形用)</label><input type="number" id="m-z" value="1.5" step="0.1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>坡度 S₀ (m/m)</label><input type="number" id="m-S0" value="0.005" step="0.0001"></div>
+        <div class="form-field"><label>曼寧係數 n</label><input type="number" id="m-n" value="0.013" step="0.001"></div>
+        <div class="form-field"><label>流量 Q (cms)</label><input type="number" id="m-Q" value="0.5" step="0.01"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-field"><label>管底高程 (m)</label><input type="number" id="m-inv" value="0" step="0.01"></div>
+        <div class="form-field"><label>地面高程 (m)</label><input type="number" id="m-gnd" value="0" step="0.01"></div>
+      </div>
+      <div class="form-note">💡 曼寧係數建議：混凝土管 0.013、RC箱涵 0.014、泥土渠道 0.025～0.030</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('addModal')">取消</button>
+      <button class="btn btn-primary" onclick="addRowFromModal()">確定新增</button>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <span class="sb-msg" id="sbMsg">就緒</span>
+  <span id="sbStat"></span>
+  <span class="sb-right">SS-1DHA v3.0 · 桃園市政府水務局</span>
+</div>
+
+<!-- FAB (mobile) -->
+<button class="fab" onclick="calcAll();showToast('計算完成 ✓')" title="計算">⟳</button>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONSTANTS & STATE
+// ══════════════════════════════════════════════
+const G = 9.81;
+
+// 檢核閾值集中定義，修改只需改這裡
+const CHECKS = {
+  V_MIN: 0.6, V_MAX: 5.0,
+  FILL_WARN: 0.85, FILL_NG: 1.0,
+};
+
+// 斷面型式中文對照
+const SHAPE_LABEL = { rect:'矩形', circle:'圓形', trap:'梯形' };
+
+let rows = [], rowIdCounter = 0;
+
+// ── 共用工具函式 ──────────────────────────────
+/** 數值格式化，null/NaN → '—' */
+const f = (v, d=3) => (v===null || v===undefined || isNaN(v)) ? '—' : (+v).toFixed(d);
+
+/** HTML 屬性安全轉義 */
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+/** 充滿度百分比字串 */
+const fmtFill = r => r.fillRatio !== null ? (r.fillRatio*100).toFixed(1)+'%' : '—';
+
+/** 檢核狀態 → CSS class（table 用） */
+const statusCls = s => s==='OK'?'s-ok' : s==='WARN'?'s-warn' : s==='NG'?'s-ng' : 's-none';
+
+/** 檢核狀態 → CSS class（card 用） */
+const statusClsCard = s => s==='OK'?'ok' : s==='WARN'?'warn' : 'ng';
+
+/** 斷面標識（有 sectionId 用它，否則 '#id'） */
+const sid = r => r.sectionId || ('#'+r.id);
+
+/** 斷面列表字串 */
+const sidList = arr => arr.map(sid).join('、');
+
+/** 有效高度（圓管用直徑 B，其他用 H） */
+const Heff = r => r.shape === 'circle' ? r.B : r.H;
+
+/** 剪貼板複製（含 execCommand fallback） */
+function copyToClipboard(text, successCb){
+  navigator.clipboard.writeText(text).then(successCb).catch(()=>{
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    Object.assign(ta.style, {position:'fixed', opacity:'0', top:'0', left:'0'});
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); successCb(); } catch(e){}
+    document.body.removeChild(ta);
+  });
+}
+
+/** 防抖（debounce）—— 避免連續輸入觸發大量重繪 */
+function debounce(fn, ms=80){
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(()=>fn(...args), ms); };
+}
+
+// ── DOM 快取（init 後填入） ───────────────────
+const $ = id => document.getElementById(id);
+let DOM = {};  // 在 init() 填入常用 DOM 參照
+
+// ── 更新所有 UI 的統一入口 ───────────────────
+function refreshUI({ chart=false, resultTable=false } = {}) {
+  renderTable();
+  updateStats();
+  generateAlerts();
+  updateStatusBar();
+  if (resultTable) renderResultTable();
+  if (chart || $('panel-chart').classList.contains('active')) drawChart();
+}
+
+// ══════════════════════════════════════════════
+//  TAB SWITCH
+// ══════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+  if (name === 'chart') setTimeout(drawChart, 50);
+  if (name === 'results') renderResultTable();
+  if (name === 'alerts') generateAlerts();
+}
+
+// ══════════════════════════════════════════════
+//  DATA MODEL
+// ══════════════════════════════════════════════
+function newRow() {
+  return {
+    id: ++rowIdCounter, sectionId:'', station:0, shape:'rect',
+    B:1.0, H:1.2, S0:0.005, n:0.013, Q:0.5, z:1.5,
+    invert:0, groundElev:0,
+    y:null, V:null, T:null, R:null, Sf:null,
+    EL:null, WL:null, Fr:null, fillRatio:null,
+    converged:true, surcharge:false, status:'', statusMsg:''
+  };
+}
+
+// ══════════════════════════════════════════════
+//  GEOMETRY
+// ══════════════════════════════════════════════
+function computeGeom(row, y) {
+  const B = row.B, z = row.z || 1.5;
+  let A, P, T;
+  switch(row.shape){
+    case 'rect':
+      A = B*y; P = B+2*y; T = B; break;
+    case 'circle': {
+      const r = B/2;
+      const th = 2*Math.acos(Math.max(-1, Math.min(1, (r-y)/r)));
+      A = r*r*(th-Math.sin(th))/2;
+      P = r*th;
+      T = 2*Math.sqrt(Math.max(0, r*r-(r-y)*(r-y)));
+      break;
+    }
+    default: // trap
+      A = (B+z*y)*y; P = B+2*y*Math.sqrt(1+z*z); T = B+2*z*y;
+  }
+  return { A, P, T, R: P>0 ? A/P : 0 };
+}
+
+function manningQ(row, y) {
+  if (y <= 0) return 0;
+  const {A, R} = computeGeom(row, y);
+  return (A>0 && R>0) ? (1/row.n)*A*Math.pow(R,2/3)*Math.sqrt(row.S0) : 0;
+}
+
+// ══════════════════════════════════════════════
+//  SOLVER (Bisection + Newton refinement)
+// ══════════════════════════════════════════════
+function solveDepth(row) {
+  if (!row.Q || row.Q<=0 || !row.S0 || row.S0<=0)
+    return { y:0, converged:false };
+
+  const Hmax = Heff(row);
+  const Qfull = manningQ(row, Hmax*0.9999);
+  if (row.Q >= Qfull) return { y:Hmax, converged:true, surcharge:true };
+
+  // Bisection
+  let lo=1e-7, hi=Hmax-1e-8, y=(lo+hi)/2, converged=false;
+  for (let i=0; i<300; i++) {
+    const Qm = manningQ(row, y);
+    if (Math.abs(Qm-row.Q)<1e-8){ converged=true; break; }
+    if (Qm<row.Q) lo=y; else hi=y;
+    y = (lo+hi)/2;
+    if (hi-lo<1e-7){ converged=true; break; }
+  }
+  // Newton refinement
+  for (let i=0; i<40; i++){
+    const Qy=manningQ(row,y), dQ=(manningQ(row,y+1e-7)-Qy)/1e-7;
+    if (Math.abs(dQ)<1e-14) break;
+    const delta=(Qy-row.Q)/dQ;
+    y = Math.max(1e-8, Math.min(Hmax-1e-8, y-delta));
+    if (Math.abs(delta)<1e-8){ converged=true; break; }
+  }
+  return { y, converged };
+}
+
+// ══════════════════════════════════════════════
+//  COMPUTE ROW  — 使用集中定義的 CHECKS 閾值
+// ══════════════════════════════════════════════
+function computeRow(row) {
+  const {y, converged, surcharge} = solveDepth(row);
+  row.y=y; row.converged=converged; row.surcharge=surcharge||false;
+
+  if (!converged || y<=0){
+    ['V','T','R','Sf','EL','WL','Fr','fillRatio'].forEach(k=>row[k]=null);
+    row.status='NG'; row.statusMsg='未收斂'; return;
+  }
+
+  const {A,T,R} = computeGeom(row,y);
+  const V   = A>0 ? row.Q/A : 0;
+  const Sf  = R>0 ? (row.n*row.n*V*V)/Math.pow(R,4/3) : 0;
+  const WL  = row.invert+y;
+  const EL  = WL+V*V/(2*G);
+  const Fr  = (T>0 && A>0) ? V/Math.sqrt(G*A/T) : 0;
+  const fillRatio = Heff(row)>0 ? y/Heff(row) : 0;
+
+  Object.assign(row, {V,T,R,Sf,WL,EL,Fr,fillRatio});
+
+  // 檢核（使用 CHECKS 常數）
+  const flags=[], push=(m,l)=>flags.push({m,l});
+  if (surcharge)                       push('溢滿','NG');
+  if (fillRatio>CHECKS.FILL_NG)        push('y>H','NG');
+  else if (fillRatio>CHECKS.FILL_WARN) push('>85%H','WARN');
+  if (V<CHECKS.V_MIN)                  push('V<0.6','WARN');
+  else if (V>CHECKS.V_MAX)             push('V>5.0','NG');
+  if (Sf<=0)                           push('Sf≤0','NG');
+  if (Fr>1)                            push('急流Fr>1','WARN');
+
+  row.status = flags.some(f=>f.l==='NG') ? 'NG'
+             : flags.some(f=>f.l==='WARN') ? 'WARN' : 'OK';
+  row.statusMsg = flags.length ? flags.map(f=>f.m).join(' | ') : 'OK';
+}
+
+function calcAll() {
+  rows.forEach(computeRow);
+  refreshUI({ chart:true, resultTable:true });
+  showToast('✓ 計算完成');
+}
+
+// ══════════════════════════════════════════════
+//  RENDER TABLE (desktop) — 使用 DocumentFragment 批次 append
+// ══════════════════════════════════════════════
+function renderTable() {
+  const tbody = $('tableBody');
+  const frag  = document.createDocumentFragment();
+
+  rows.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td class="td-act"><button class="btn-del" onclick="deleteRow(${row.id})">✕</button></td>
+       <td><input type="text" value="${esc(row.sectionId)}" onchange="sf(${row.id},'sectionId',this.value)" style="text-align:left;min-width:44px"></td>
+       <td><input type="number" value="${row.station}" onchange="sf(${row.id},'station',+this.value)" style="min-width:52px"></td>
+       <td><select onchange="sf(${row.id},'shape',this.value)" style="border:none;background:transparent;cursor:pointer;font-family:var(--mono);font-size:11px">
+         <option value="rect" ${row.shape==='rect'?'selected':''}>矩形</option>
+         <option value="circle" ${row.shape==='circle'?'selected':''}>圓形</option>
+         <option value="trap" ${row.shape==='trap'?'selected':''}>梯形</option>
+       </select></td>
+       <td><input type="number" step=".01"   value="${row.B}"     onchange="sf(${row.id},'B',+this.value)"     style="min-width:44px"></td>
+       <td><input type="number" step=".01"   value="${row.H}"     onchange="sf(${row.id},'H',+this.value)"     style="min-width:44px"></td>
+       <td><input type="number" step=".0001" value="${row.S0}"    onchange="sf(${row.id},'S0',+this.value)"    style="min-width:54px"></td>
+       <td><input type="number" step=".001"  value="${row.n}"     onchange="sf(${row.id},'n',+this.value)"     style="min-width:44px"></td>
+       <td><input type="number" step=".01"   value="${row.Q}"     onchange="sf(${row.id},'Q',+this.value)"     style="min-width:44px"></td>
+       <td><input type="number" step=".1"    value="${row.z||1.5}" onchange="sf(${row.id},'z',+this.value)"   style="min-width:38px;color:${row.shape==='trap'?'inherit':'#ccc'}"></td>
+       <td class="td-r">${f(row.y,3)}</td>
+       <td class="td-r">${f(row.V,3)}</td>
+       <td class="td-r">${f(row.T,3)}</td>
+       <td class="td-r">${f(row.R,4)}</td>
+       <td class="td-r">${f(row.Sf,5)}</td>
+       <td class="td-r">${f(row.EL,3)}</td>
+       <td class="td-r">${f(row.WL,3)}</td>
+       <td class="td-r">${fmtFill(row)}</td>
+       <td><input type="number" step=".01" value="${row.invert}"     onchange="sf(${row.id},'invert',+this.value)"     style="min-width:52px"></td>
+       <td><input type="number" step=".01" value="${row.groundElev}" onchange="sf(${row.id},'groundElev',+this.value)" style="min-width:52px"></td>
+       <td class="td-r">${row.Fr!==null?f(row.Fr,3):'—'}</td>
+       <td class="td-r">${row.converged?'':'<span class="conv-warn">!</span>'}</td>
+       <td class="${statusCls(row.status)}">${row.statusMsg||'—'}</td>`;
+    frag.appendChild(tr);
+  });
+
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+  $('rowCount').textContent = rows.length + ' 個斷面';
+  renderMobileCards();
+}
+
+// ══════════════════════════════════════════════
+//  MOBILE CARDS — 使用共用 helpers
+// ══════════════════════════════════════════════
+function renderMobileCards() {
+  const container = $('mobileCards');
+  const frag = document.createDocumentFragment();
+
+  rows.forEach(row => {
+    const sc  = statusClsCard(row.status);
+    const vBad = row.V && (row.V < CHECKS.V_MIN || row.V > CHECKS.V_MAX);
+    const div = document.createElement('div');
+    div.className = 'mobile-card';
+    div.innerHTML =
+      `<div class="mc-header">
+         <span class="mc-id">${esc(row.sectionId)||'(未命名)'}</span>
+         <span style="display:flex;gap:8px;align-items:center">
+           <span style="font-size:11px;color:var(--text3);font-family:var(--mono)">累距 ${row.station}m</span>
+           <button class="btn-del" onclick="deleteRow(${row.id})" style="font-size:13px">✕</button>
+         </span>
+       </div>
+       <div class="mc-body">
+         <div class="mc-field"><span class="mc-label">流量 Q</span><span class="mc-val">${row.Q} cms</span></div>
+         <div class="mc-field"><span class="mc-label">斷面 B×H</span><span class="mc-val">${row.B}×${row.H} m</span></div>
+         <div class="mc-field"><span class="mc-label">水深 y</span><span class="mc-val ${row.fillRatio>0.9?'bad':''}">${f(row.y,3)} m</span></div>
+         <div class="mc-field"><span class="mc-label">流速 V</span><span class="mc-val ${vBad?'bad':''}">${f(row.V,3)} m/s</span></div>
+         <div class="mc-field"><span class="mc-label">充滿度</span><span class="mc-val ${row.fillRatio>CHECKS.FILL_WARN?'warn':''}">${fmtFill(row)}</span></div>
+         <div class="mc-field"><span class="mc-label">Fr 數</span><span class="mc-val ${row.Fr>1?'warn':''}">${f(row.Fr,3)}</span></div>
+       </div>
+       <div class="mc-input-row">
+         <div class="mc-inp-field"><span class="mc-inp-label">坡度 S₀</span><input type="number" value="${row.S0}" step=".0001" onchange="sf(${row.id},'S0',+this.value)"></div>
+         <div class="mc-inp-field"><span class="mc-inp-label">曼寧 n</span><input type="number" value="${row.n}" step=".001" onchange="sf(${row.id},'n',+this.value)"></div>
+         <div class="mc-inp-field"><span class="mc-inp-label">流量 Q</span><input type="number" value="${row.Q}" step=".01" onchange="sf(${row.id},'Q',+this.value)"></div>
+       </div>
+       <div class="mc-status ${sc}">${row.statusMsg||'—'}</div>`;
+    frag.appendChild(div);
+  });
+
+  container.innerHTML = '';
+  container.appendChild(frag);
+}
+
+// ── sf：欄位修改 → 防抖重算 ──────────────────
+const _sfDebounced = debounce((id, field, val) => {
+  const row = rows.find(r=>r.id===id);
+  if (!row) return;
+  row[field] = val;
+  computeRow(row);
+  refreshUI();
+}, 80);
+
+function sf(id, field, val) { _sfDebounced(id, field, val); }
+
+// ══════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════
+function openAddModal() {
+  $('m-id').value = 'S'+String(rows.length+1).padStart(2,'0');
+  $('addModal').classList.add('open');
+}
+function closeModal(id){ $(id).classList.remove('open'); }
+
+function addRowFromModal() {
+  const get = id => $(id).value;
+  const r = newRow();
+  Object.assign(r, {
+    sectionId : get('m-id'),
+    station   : +get('m-sta'),
+    shape     : get('m-shape'),
+    B         : +get('m-B'),
+    H         : +get('m-H'),
+    z         : +get('m-z') || 1.5,
+    S0        : +get('m-S0'),
+    n         : +get('m-n'),
+    Q         : +get('m-Q'),
+    invert    : +get('m-inv'),
+    groundElev: +get('m-gnd'),
+  });
+  rows.push(r);
+  computeRow(r);
+  refreshUI();
+  closeModal('addModal');
+  showToast('✓ 斷面已新增');
+}
+$('addModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal('addModal'); });
+
+// ══════════════════════════════════════════════
+//  STATS — 單次遍歷計算所有指標
+// ══════════════════════════════════════════════
+function updateStats() {
+  const n = rows.length;
+  $('st-n').textContent = n;
+  const BLANK_IDS = ['st-vmax','st-vmin','st-vavg','st-ymax','st-fill','st-frmax','st-ok','st-warn','st-ng'];
+  if (!n){ BLANK_IDS.forEach(id=>$(id).textContent='—'); return; }
+
+  const valid = rows.filter(r=>r.V!==null);
+  let vMax=-Infinity, vMin=Infinity, vSum=0, yMax=-Infinity, frMax=-Infinity, fillMax=-Infinity;
+  let nOK=0, nWarn=0, nNG=0;
+
+  rows.forEach(r=>{
+    if(r.status==='OK')  nOK++;
+    if(r.status==='WARN') nWarn++;
+    if(r.status==='NG')  nNG++;
+    if(r.V===null) return;
+    vMax=Math.max(vMax,r.V); vMin=Math.min(vMin,r.V); vSum+=r.V;
+    yMax=Math.max(yMax,r.y); frMax=Math.max(frMax,r.Fr||0);
+    fillMax=Math.max(fillMax,r.fillRatio||0);
+  });
+
+  const set = (id,v,d=3) => $(id).textContent = (v===-Infinity||v===Infinity) ? '—' : v.toFixed(d);
+  set('st-vmax', vMax); set('st-vmin', vMin);
+  set('st-vavg', valid.length ? vSum/valid.length : -Infinity);
+  set('st-ymax', yMax); set('st-frmax', frMax);
+  $('st-fill').textContent = fillMax>-Infinity ? (fillMax*100).toFixed(1) : '—';
+  $('st-ok').textContent=nOK; $('st-warn').textContent=nWarn; $('st-ng').textContent=nNG;
+}
+
+function updateStatusBar() {
+  const counts = rows.reduce((acc,r)=>{acc[r.status]=(acc[r.status]||0)+1;return acc;},{});
+  $('sbMsg').textContent = `共 ${rows.length} 個斷面`;
+  const parts = [];
+  if(counts.OK)   parts.push(`<span class="sb-ok">✓OK:${counts.OK}</span>`);
+  if(counts.WARN) parts.push(`<span class="sb-warn">⚠警告:${counts.WARN}</span>`);
+  if(counts.NG)   parts.push(`<span class="sb-ng">✕NG:${counts.NG}</span>`);
+  $('sbStat').innerHTML = parts.join(' ');
+}
+
+// ══════════════════════════════════════════════
+//  RESULT TABLE — 使用共用 helpers
+// ══════════════════════════════════════════════
+function renderResultTable() {
+  const tb = $('resultTableBody');
+  if (!tb) return;
+  const frag = document.createDocumentFragment();
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td>${esc(r.sectionId)}</td>
+       <td class="td-r">${r.station}</td>
+       <td>${SHAPE_LABEL[r.shape]||r.shape}</td>
+       <td class="td-r">${r.Q}</td>
+       <td class="td-r">${f(r.y,3)}</td>
+       <td class="td-r">${f(r.V,3)}</td>
+       <td class="td-r">${r.Fr ? f(r.Fr,3) : '—'}</td>
+       <td class="td-r">${fmtFill(r)}</td>
+       <td class="td-r">${f(r.Sf,5)}</td>
+       <td class="td-r">${f(r.WL,3)}</td>
+       <td class="td-r">${f(r.EL,3)}</td>
+       <td class="${statusCls(r.status)}">${r.statusMsg||'—'}</td>`;
+    frag.appendChild(tr);
+  });
+  tb.innerHTML = '';
+  tb.appendChild(frag);
+}
+
+// ══════════════════════════════════════════════
+//  CHART  ─ 依排水系統分組繪製，避免不同支線混排造成逆坡假象
+//  每個 row 以 sectionId 前綴判斷系統（MD / BA / BB / 其他）
+// ══════════════════════════════════════════════
+function getDrainSystems(){
+  // 取得所有不同的 drainId，依 sectionId 前綴自動分組
+  const systems = {};
+  rows.forEach(r=>{
+    // 前綴規則：取 sectionId 中第一個 '-' 前的部分，無前綴則歸入 'MAIN'
+    const prefix = r.sectionId ? (r.sectionId.split('-')[0] || 'MAIN') : 'MAIN';
+    if(!systems[prefix]) systems[prefix]=[];
+    systems[prefix].push(r);
+  });
+  // 各系統內部依累距排序
+  Object.values(systems).forEach(arr=>arr.sort((a,b)=>a.station-b.station));
+  return systems;
+}
+
+const SYSTEM_COLORS = {
+  // 幹線系統
+  MD:  {pipe:'#1a4fa0', hgl:'#2563eb', egl:'#dc2626', gnd:'#16a34a', label:'幹線'},
+  MAIN:{pipe:'#1a4fa0', hgl:'#2563eb', egl:'#dc2626', gnd:'#16a34a', label:'主線'},
+  // 支線A（暖橙色系）
+  BA:  {pipe:'#92400e', hgl:'#f97316', egl:'#ef4444', gnd:'#84cc16', label:'支線A'},
+  // 支線B（紫色系）
+  BB:  {pipe:'#5b21b6', hgl:'#8b5cf6', egl:'#ec4899', gnd:'#22c55e', label:'支線B'},
+  // 通用備用
+  DEFAULT:{pipe:'#374151',hgl:'#0ea5e9',egl:'#f43f5e',gnd:'#4ade80',label:'其他'},
+};
+function getSysColor(prefix){ return SYSTEM_COLORS[prefix]||SYSTEM_COLORS.DEFAULT; }
+
+function drawChart(){
+  const canvas=document.getElementById('profileChart');
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.parentElement.getBoundingClientRect();
+  const W=Math.max(320, rect.width-4);
+
+  if(rows.length<1){
+    const HP=280;
+    canvas.width=W*dpr; canvas.height=HP*dpr;
+    canvas.style.width=W+'px'; canvas.style.height=HP+'px';
+    ctx.scale(dpr,dpr);
+    ctx.fillStyle='#f0f4fb'; ctx.fillRect(0,0,W,HP);
+    ctx.fillStyle='#a0aab8';ctx.font='13px Noto Sans TC,sans-serif';
+    ctx.textAlign='center'; ctx.fillText('請新增斷面並計算後查看圖表',W/2,HP/2);
+    return;
+  }
+
+  const systems  = getDrainSystems();
+  const sysKeys  = Object.keys(systems);
+  const nSys     = sysKeys.length;
+
+  // ── 固定每個子系統的繪圖區高度（充裕易讀）
+  const SUB_PLOT_H = window.innerWidth < 600 ? 180 : 220;  // 子圖繪圖區
+  const TITLE_H    = 22;   // 子圖標題列
+  const X_AXIS_H   = 32;   // X 軸刻度+斷面ID
+  const GAP        = 24;   // 子圖間距
+  const LEGEND_H   = 24;   // 底部圖例區
+  const PAD_TOP    = 12;
+  const PAD_L      = 66;
+  const PAD_R      = 20;
+
+  // 計算 canvas 總高
+  const HP = PAD_TOP
+           + nSys*(TITLE_H + SUB_PLOT_H + X_AXIS_H)
+           + (nSys-1)*GAP
+           + LEGEND_H + 12;
+
+  canvas.width  = W*dpr;
+  canvas.height = HP*dpr;
+  canvas.style.width  = W+'px';
+  canvas.style.height = HP+'px';
+  ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,HP);
+
+  // 全域背景
+  ctx.fillStyle='#eef1f8';
+  ctx.fillRect(0,0,W,HP);
+
+  const cW = W - PAD_L - PAD_R;
+  let yOff = PAD_TOP;
+
+  sysKeys.forEach((key, si)=>{
+    const sRows = systems[key];
+    const col   = getSysColor(key);
+    const originX = PAD_L;
+    const titleY  = yOff;
+    const originY = yOff + TITLE_H;  // 繪圖區起點Y
+    const cH      = SUB_PLOT_H;
+
+    // ═══ 子圖標題背景 ═══
+    ctx.fillStyle = col.pipe+'22';
+    ctx.fillRect(originX, titleY, cW, TITLE_H-2);
+    ctx.strokeStyle = col.pipe+'44'; ctx.lineWidth=1; ctx.setLineDash([]);
+    ctx.strokeRect(originX, titleY, cW, TITLE_H-2);
+
+    // 標題文字
+    ctx.fillStyle = col.pipe;
+    ctx.font = 'bold 11px Noto Sans TC,sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`▌ ${col.label}（${key}） — ${sRows.length} 個斷面`, originX+8, titleY+14);
+
+    // 充滿度摘要
+    const vr = sRows.filter(r=>r.V!==null);
+    if(vr.length){
+      const info=`  流速 ${Math.min(...vr.map(r=>r.V)).toFixed(2)}～${Math.max(...vr.map(r=>r.V)).toFixed(2)} m/s  ｜  最大充滿度 ${(Math.max(...vr.map(r=>r.fillRatio||0))*100).toFixed(1)}%`;
+      ctx.fillStyle='#4a5568'; ctx.font='9.5px IBM Plex Mono,monospace';
+      ctx.textAlign='right';
+      ctx.fillText(info, originX+cW-6, titleY+14);
+    }
+
+    // ═══ 繪圖區背景 ═══
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(originX, originY, cW, cH);
+
+    // ── Y 範圍
+    const allE=[];
+    sRows.forEach(r=>{
+      const Heff = r.shape==='circle'?r.B:r.H;
+      allE.push(r.invert, r.invert+Heff, r.groundElev);
+      if(r.WL!==null) allE.push(r.WL);
+      if(r.EL!==null) allE.push(r.EL);
+    });
+    let minY=Math.min(...allE), maxY=Math.max(...allE);
+    const rng=maxY-minY||0.5;
+    minY -= rng*0.15; maxY += rng*0.22;
+
+    // ── X 範圍
+    const xs=sRows.map(r=>r.station);
+    const minX=Math.min(...xs), maxX=Math.max(...xs)||(minX+1);
+
+    const toX=x=> originX + (x-minX)/(maxX-minX)*cW;
+    const toY=y=> originY + cH - (y-minY)/(maxY-minY)*cH;
+
+    // ── Y 格線 + 刻度
+    const nGY=5;
+    for(let i=0;i<=nGY;i++){
+      const yv = minY+(maxY-minY)*i/nGY;
+      const py = toY(yv);
+      ctx.strokeStyle='#dce2ef'; ctx.lineWidth=0.6; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(originX,py); ctx.lineTo(originX+cW,py); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#64748b'; ctx.font='8.5px IBM Plex Mono,monospace'; ctx.textAlign='right';
+      ctx.fillText(yv.toFixed(2), originX-4, py+3);
+    }
+
+    // ── X 垂直格線 + 累距 + 斷面ID
+    sRows.forEach(r=>{
+      const px=toX(r.station);
+      ctx.strokeStyle='#e2e8f4'; ctx.lineWidth=0.6; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(px,originY); ctx.lineTo(px,originY+cH); ctx.stroke();
+      ctx.setLineDash([]);
+      // 累距
+      ctx.fillStyle='#94a3b8'; ctx.font='8px IBM Plex Mono,monospace'; ctx.textAlign='center';
+      ctx.fillText(r.station+'m', px, originY+cH+12);
+      // 斷面編號（加色框）
+      if(r.sectionId){
+        const tw = ctx.measureText(r.sectionId).width;
+        ctx.fillStyle = col.pipe+'18';
+        ctx.fillRect(px-tw/2-3, originY+cH+14, tw+6, 13);
+        ctx.fillStyle = col.pipe;
+        ctx.font='bold 8px Noto Sans TC,sans-serif';
+        ctx.fillText(r.sectionId, px, originY+cH+24);
+      }
+    });
+
+    // ── 水體填色（管底→WL，淡藍）
+    const wlR=sRows.filter(r=>r.WL!==null);
+    if(wlR.length>=2){
+      ctx.beginPath();
+      ctx.moveTo(toX(wlR[0].station), toY(wlR[0].invert));
+      wlR.forEach(r=>ctx.lineTo(toX(r.station), toY(r.WL)));
+      for(let i=wlR.length-1;i>=0;i--) ctx.lineTo(toX(wlR[i].station), toY(wlR[i].invert));
+      ctx.closePath();
+      ctx.fillStyle='rgba(37,99,235,0.09)'; ctx.fill();
+    }
+
+    // ── 管體填色（管底→管頂，非常淡）
+    if(sRows.length>=2){
+      ctx.beginPath();
+      ctx.moveTo(toX(sRows[0].station), toY(sRows[0].invert));
+      sRows.forEach(r=>ctx.lineTo(toX(r.station), toY(r.invert+(r.shape==='circle'?r.B:r.H))));
+      for(let i=sRows.length-1;i>=0;i--) ctx.lineTo(toX(sRows[i].station), toY(sRows[i].invert));
+      ctx.closePath();
+      ctx.fillStyle = col.pipe+'0d'; ctx.fill();
+    }
+
+    // ── 地面高程（綠色虛線）
+    _polyLine(ctx, sRows, r=>toX(r.station), r=>toY(r.groundElev), col.gnd, 1.4, [6,4]);
+    // ── 管底（灰虛線）
+    _polyLine(ctx, sRows, r=>toX(r.station), r=>toY(r.invert), '#94a3b8', 1.2, [4,3]);
+    // ── 管頂（深色實線，加粗）
+    _polyLine(ctx, sRows, r=>toX(r.station), r=>toY(r.invert+(r.shape==='circle'?r.B:r.H)), col.pipe, 2.2, []);
+    // ── EGL 能量線（細紅）
+    const elR=sRows.filter(r=>r.EL!==null);
+    if(elR.length>=2) _polyLine(ctx, elR, r=>toX(r.station), r=>toY(r.EL), col.egl, 1.8, []);
+    // ── HGL 水面線（加粗藍）
+    if(wlR.length>=2) _polyLine(ctx, wlR, r=>toX(r.station), r=>toY(r.WL), col.hgl, 2.8, []);
+
+    // ── HGL 資料點
+    wlR.forEach(r=>{
+      ctx.beginPath(); ctx.arc(toX(r.station),toY(r.WL),4,0,Math.PI*2);
+      ctx.fillStyle='#fff'; ctx.fill();
+      ctx.strokeStyle=col.hgl; ctx.lineWidth=2; ctx.stroke();
+    });
+
+    // ── EGL 資料點
+    elR.forEach(r=>{
+      ctx.beginPath(); ctx.arc(toX(r.station),toY(r.EL),3,0,Math.PI*2);
+      ctx.fillStyle=col.egl; ctx.fill();
+    });
+
+    // ── 充滿度色塊（各斷面上方小條）
+    sRows.forEach(r=>{
+      if(r.fillRatio===null) return;
+      const fr=Math.min(r.fillRatio,1);
+      const px=toX(r.station);
+      const barW=Math.min(cW/sRows.length*0.5, 16);
+      const Heff=r.shape==='circle'?r.B:r.H;
+      const pipeTop=toY(r.invert+Heff);
+      const pipeBot=toY(r.invert);
+      const barH=(pipeBot-pipeTop)*fr;
+      const fillCol=fr>0.85?'#dc262688':fr>0.7?'#ca8a0455':'#2563eb33';
+      ctx.fillStyle=fillCol;
+      ctx.fillRect(px-barW/2, pipeBot-barH, barW, barH);
+      ctx.strokeStyle=fr>0.85?'#dc2626':fr>0.7?'#ca8a04':'#2563eb';
+      ctx.lineWidth=0.8; ctx.strokeRect(px-barW/2, pipeBot-barH, barW, barH);
+      // 充滿度%
+      ctx.fillStyle='#1a1f2e'; ctx.font='7.5px IBM Plex Mono,monospace'; ctx.textAlign='center';
+      ctx.fillText((fr*100).toFixed(0)+'%', px, pipeBot-barH-3);
+    });
+
+    // ── 逆坡警示▲
+    for(let i=1;i<wlR.length;i++){
+      const prev=wlR[i-1], curr=wlR[i];
+      if(curr.WL>prev.WL){
+        const px=toX(curr.station), py=toY(curr.WL)-18;
+        ctx.fillStyle='#dc2626';
+        ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px-7,py+13);ctx.lineTo(px+7,py+13);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#fff';ctx.font='bold 9px sans-serif';ctx.textAlign='center';
+        ctx.fillText('!',px,py+11);
+      }
+      const pr2=elR[i-1], cu2=elR[i];
+      if(pr2&&cu2&&cu2.EL>pr2.EL){
+        const px=toX(cu2.station), py=toY(cu2.EL)-16;
+        ctx.fillStyle='#ea580c';
+        ctx.beginPath();ctx.moveTo(px,py+6);ctx.lineTo(px+6,py);ctx.lineTo(px,py-6);ctx.lineTo(px-6,py);ctx.closePath();ctx.fill();
+      }
+    }
+
+    // ── 子圖外框
+    ctx.strokeStyle='#94a3b8'; ctx.lineWidth=1.2; ctx.setLineDash([]);
+    ctx.strokeRect(originX, originY, cW, cH);
+
+    // ── Y 軸標題
+    ctx.save();
+    ctx.translate(originX-54, originY+cH/2);
+    ctx.rotate(-Math.PI/2);
+    ctx.fillStyle='#64748b'; ctx.font='9.5px Noto Sans TC,sans-serif'; ctx.textAlign='center';
+    ctx.fillText('高程 (m)', 0, 0);
+    ctx.restore();
+
+    yOff += TITLE_H + cH + X_AXIS_H + GAP;
+  });
+
+  // ══ 底部全域圖例 ══
+  const lgY = HP - LEGEND_H;
+  ctx.fillStyle='#e2e8f4'; ctx.fillRect(PAD_L, lgY, cW, LEGEND_H);
+  ctx.strokeStyle='#c4cfe0'; ctx.lineWidth=1; ctx.strokeRect(PAD_L, lgY, cW, LEGEND_H);
+
+  const lgItems=[
+    {type:'line', col:'#1a4fa0', dash:false, label:'管頂'},
+    {type:'line', col:'#94a3b8', dash:true,  label:'管底'},
+    {type:'line', col:'#16a34a', dash:true,  label:'地面'},
+    {type:'line', col:'#2563eb', dash:false, lw:2.8, label:'HGL水面線'},
+    {type:'line', col:'#dc2626', dash:false, label:'EGL能量線'},
+    {type:'tri',  col:'#dc2626', label:'HGL逆坡'},
+    {type:'dia',  col:'#ea580c', label:'EGL逆坡'},
+  ];
+  let lx=PAD_L+10, ly=lgY+15;
+  ctx.font='9px Noto Sans TC,sans-serif';
+  lgItems.forEach(lg=>{
+    if(lg.type==='line'){
+      ctx.strokeStyle=lg.col; ctx.lineWidth=lg.lw||1.5;
+      ctx.setLineDash(lg.dash?[4,3]:[]);
+      ctx.beginPath();ctx.moveTo(lx,ly-4);ctx.lineTo(lx+20,ly-4);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle='#374151'; ctx.textAlign='left';
+      ctx.fillText(lg.label, lx+23, ly);
+      lx += 26+ctx.measureText(lg.label).width+12;
+    } else if(lg.type==='tri'){
+      ctx.fillStyle=lg.col;
+      ctx.beginPath();ctx.moveTo(lx+5,ly-9);ctx.lineTo(lx,ly);ctx.lineTo(lx+10,ly);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#374151'; ctx.textAlign='left'; ctx.fillText(lg.label,lx+13,ly); lx+=13+ctx.measureText(lg.label).width+12;
+    } else {
+      ctx.fillStyle=lg.col;
+      ctx.beginPath();ctx.moveTo(lx+5,ly-7);ctx.lineTo(lx+10,ly-2);ctx.lineTo(lx+5,ly+3);ctx.lineTo(lx,ly-2);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#374151'; ctx.textAlign='left'; ctx.fillText(lg.label,lx+13,ly); lx+=13+ctx.measureText(lg.label).width+12;
+    }
+    if(lx > PAD_L+cW-60){lx=PAD_L+10; ly+=14;}
+  });
+}
+
+function _polyLine(ctx,arr,xF,yF,col,lw,dash){
+  if(!arr||arr.length<1)return;
+  ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash||[]);
+  arr.forEach((r,i)=>{const x=xF(r),y=yF(r);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();ctx.setLineDash([]);
+}
+
+// ══════════════════════════════════════════════
+//  SMART ALERTS — 使用 sid/sidList 共用 helper
+// ══════════════════════════════════════════════
+function generateAlerts() {
+  const container = $('smartAlerts');
+  if (!container) return;
+  const alerts = [];
+
+  if (!rows.length) {
+    alerts.push({lvl:'info',icon:'ℹ️',title:'尚無資料',desc:'請先載入資料並執行計算'});
+  } else {
+    const valid  = rows.filter(r=>r.V!==null);
+    const ngRows = rows.filter(r=>r.status==='NG');
+    const wRows  = rows.filter(r=>r.status==='WARN');
+    const okRows = rows.filter(r=>r.status==='OK');
+
+    if (!ngRows.length && !wRows.length)
+      alerts.push({lvl:'ok',icon:'✅',title:'所有斷面均通過檢核',desc:`共 ${rows.length} 個斷面全部符合設計規範要求`});
+    if (ngRows.length)
+      alerts.push({lvl:'ng',icon:'🚨',title:`${ngRows.length} 個斷面未通過（NG）`,desc:`斷面：${sidList(ngRows)}。請立即檢查並修正設計參數。`});
+    if (wRows.length)
+      alerts.push({lvl:'warn',icon:'⚠️',title:`${wRows.length} 個斷面需注意（警告）`,desc:`斷面：${sidList(wRows)}。建議複核設計。`});
+
+    const lowV  = valid.filter(r=>r.V<CHECKS.V_MIN);
+    const hiV   = valid.filter(r=>r.V>CHECKS.V_MAX);
+    const hiFill= valid.filter(r=>r.fillRatio>CHECKS.FILL_WARN);
+    const sur   = rows.filter(r=>r.surcharge);
+    const sup   = valid.filter(r=>r.Fr>1);
+
+    if (lowV.length)  alerts.push({lvl:'warn',icon:'🐢',title:`${lowV.length} 個斷面流速過低（V < 0.6 m/s）`,  desc:`斷面 ${sidList(lowV)} 可能造成泥砂淤積，建議增大坡度或縮小斷面`});
+    if (hiV.length)   alerts.push({lvl:'ng',  icon:'⚡',  title:`${hiV.length} 個斷面流速過高（V > 5.0 m/s）`,  desc:`斷面 ${sidList(hiV)} 有侵蝕風險，建議放緩坡度或加大斷面`});
+    if (hiFill.length)alerts.push({lvl:'warn',icon:'💧',title:`${hiFill.length} 個斷面充滿度 > 85%`,            desc:`斷面 ${sidList(hiFill)} 安全餘裕不足，建議考慮加大斷面尺寸`});
+    if (sur.length)   alerts.push({lvl:'ng',  icon:'🌊',title:`${sur.length} 個斷面發生溢滿（Surcharge）`,      desc:`斷面 ${sidList(sur)} 已超過設計容量，需緊急擴充排水系統`});
+    if (sup.length)   alerts.push({lvl:'warn',icon:'🌀',title:`${sup.length} 個斷面為急流（Fr > 1）`,           desc:`斷面 ${sidList(sup)} 水流為超臨界流，渠底可能受侵蝕，需設置消能設施`});
+
+    // 逆坡偵測（各系統獨立）
+    let hglOK = true;
+    Object.entries(getDrainSystems()).forEach(([key,sysRows])=>{
+      const wlP = sysRows.filter(r=>r.WL!==null);
+      const elP = sysRows.filter(r=>r.EL!==null);
+      for(let i=1;i<wlP.length;i++){
+        if(wlP[i].WL>wlP[i-1].WL){
+          alerts.push({lvl:'ng',icon:'📈',title:`【${key}】HGL 水面線逆坡`,
+            desc:`${sid(wlP[i-1])} WL=${wlP[i-1].WL.toFixed(3)}m → ${sid(wlP[i])} WL=${wlP[i].WL.toFixed(3)}m，請檢查坡度/高程`});
+          hglOK=false; break;
+        }
+      }
+      for(let i=1;i<elP.length;i++){
+        if(elP[i].EL>elP[i-1].EL){
+          alerts.push({lvl:'warn',icon:'⚡',title:`【${key}】EGL 能量線逆坡`,
+            desc:`${sid(elP[i-1])} EL=${elP[i-1].EL.toFixed(3)}m → ${sid(elP[i])} EL=${elP[i].EL.toFixed(3)}m，重力流條件下能量不應增加`});
+          break;
+        }
+      }
+    });
+    if (hglOK && valid.length>=2)
+      alerts.push({lvl:'ok',icon:'📉',title:'各系統水面線與能量線均單調遞減',desc:'HGL 與 EGL 沿流向正常下降，無逆坡異常'});
+
+    // 整體健康度
+    const score = Math.round(okRows.length/rows.length*100);
+    alerts.push({
+      lvl: score===100?'ok':score>=70?'warn':'ng',
+      icon:'📊',
+      title:`系統整體健康度：${score}%`,
+      desc:`OK:${okRows.length}  警告:${wRows.length}  NG:${ngRows.length}（共${rows.length}個斷面）`
+    });
+  }
+
+  container.innerHTML = alerts.map(a=>`
+    <div class="alert-item ${a.lvl}">
+      <span class="alert-icon">${a.icon}</span>
+      <div class="alert-content">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-desc">${a.desc}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+//  OPTIMIZER — 使用共用 helpers，避免重複 computeGeom
+// ══════════════════════════════════════════════
+function runOptimizer() {
+  const grid = $('optGrid');
+  if (!rows.length){
+    grid.innerHTML='<div style="padding:20px;color:var(--text3);font-size:12px;grid-column:1/-1;text-align:center">請先載入資料並計算</div>';
+    return;
+  }
+  showToast('🤖 正在分析最佳化方案...', false, 'ai');
+
+  const cards = rows.map(row=>{
+    if (row.V===null) return '';
+    const issues=[], sugg=[];
+    const geom = computeGeom(row, row.y);  // 只算一次
+
+    if (row.V < CHECKS.V_MIN){
+      const needS = Math.pow(row.n*row.Q/(geom.A*Math.pow(geom.R,2/3)),2);
+      issues.push({label:'流速不足', before:row.V.toFixed(3)+' m/s', after:'≥ 0.60 m/s', badge:'warn'});
+      sugg.push(`建議增大坡度至 S₀≈${needS.toFixed(4)}`);
+    }
+    if (row.V > CHECKS.V_MAX){
+      issues.push({label:'流速過大', before:row.V.toFixed(3)+' m/s', after:'≤ 5.0 m/s', badge:'ng'});
+      sugg.push(`建議放緩坡度或增大斷面至 B≈${(row.B*1.2).toFixed(2)}m`);
+    }
+    if (row.fillRatio > CHECKS.FILL_WARN){
+      issues.push({label:'充滿度過高', before:(row.fillRatio*100).toFixed(1)+'%', after:'≤ 85%', badge:'warn'});
+      sugg.push(`建議加高至 H≈${(row.H*1.2).toFixed(2)}m 或加寬至 B≈${(row.B*1.15).toFixed(2)}m`);
+    }
+    if (row.surcharge){
+      issues.push({label:'發生溢滿', before:'溢滿', after:'正常排水', badge:'ng'});
+      sugg.push(`建議斷面擴大為 ${(row.B*1.4).toFixed(2)}m×${(row.H*1.3).toFixed(2)}m`);
+    }
+
+    if (!issues.length)
+      return `<div class="opt-card"><div class="opt-card-title">✅ ${esc(sid(row))} <span class="opt-badge">符合規範</span></div>
+              <div style="font-size:11px;color:var(--text3)">流速${row.V.toFixed(2)} m/s・充滿度${fmtFill(row)}・狀態良好</div></div>`;
+
+    return `<div class="opt-card">
+      <div class="opt-card-title">🔧 ${esc(sid(row))} — ${issues.length}項改善</div>
+      ${issues.map(i=>`
+        <div class="opt-row">
+          <span style="font-size:10px;color:var(--text3)">${i.label}</span>
+          <span class="opt-before">${i.before}</span>
+          <span class="opt-arrow">→</span>
+          <span class="opt-after">${i.after}</span>
+          <span class="opt-badge ${i.badge}">${i.badge==='ng'?'NG':'⚠'}</span>
+        </div>`).join('')}
+      <hr style="border:none;border-top:1px dashed var(--border2);margin:6px 0">
+      ${sugg.map(s=>`<div style="font-size:11px;color:var(--text2);margin-bottom:3px">💡 ${s}</div>`).join('')}
+    </div>`;
+  }).filter(Boolean).join('');
+
+  grid.innerHTML = cards || '<div style="padding:20px;color:var(--text3);font-size:12px;grid-column:1/-1;text-align:center">所有斷面均符合規範，無需最佳化</div>';
+  showToast('✓ 最佳化分析完成', false, 'ai');
+}
+
+// ══════════════════════════════════════════════
+//  CRUD
+// ══════════════════════════════════════════════
+function deleteRow(id){
+  rows = rows.filter(r=>r.id!==id);
+  refreshUI({ chart:true });
+}
+function clearAll(){
+  if (!confirm('確定清除所有斷面資料？')) return;
+  rows = [];
+  refreshUI({ chart:true });
+  showToast('已清除所有資料');
+}
+function sortByStation(){
+  rows.sort((a,b)=>a.station-b.station);
+  renderTable(); drawChart();
+  showToast('✓ 已依累距排序');
+}
+
+// ══════════════════════════════════════════════
+//  AI CHAT  ─ 免費版：複製提示詞 + 開啟 ChatGPT 網站
+// ══════════════════════════════════════════════
+function buildDataContext(){
+  if (!rows.length) return '目前沒有任何斷面資料，請先新增斷面並計算。';
+  const sorted = [...rows].sort((a,b)=>a.station-b.station);
+  const counts = { OK:0, WARN:0, NG:0 };
+  rows.forEach(r=>counts[r.status]=(counts[r.status]||0)+1);
+
+  let ctx = [
+    `【案件名稱】${$('projName').value}`,
+    `【設計人員】${$('projEng').value}`,
+    `【設計重現期】${$('projReturnP').value}`,
+    `【斷面統計】共${rows.length}個斷面，OK:${counts.OK||0}，警告:${counts.WARN||0}，NG:${counts.NG||0}`,
+    '',
+    '【各斷面計算結果】',
+    '編號\t累距\t型式\tB(m)\tH(m)\tS0\tn\tQ(cms)\ty(m)\tV(m/s)\tFr\t充滿度\t狀態',
+  ].join('\n');
+
+  sorted.forEach(r=>{
+    const base = `${sid(r)}\t${r.station}m\t${r.shape}\t${r.B}\t${r.H}\t${r.S0}\t${r.n}\t${r.Q}`;
+    const calc = r.V!==null
+      ? `\t${f(r.y,3)}\t${f(r.V,3)}\t${f(r.Fr,3)}\t${fmtFill(r)}\t${r.statusMsg}`
+      : '\t（未計算）';
+    ctx += '\n' + base + calc;
+  });
+  return ctx;
+}
+
+function buildFullPrompt(){
+  const q = $('aiInput').value.trim() ||
+            '幫我全面分析目前所有斷面的水理計算結果，找出問題並提出具體改善建議';
+  const sep = '─'.repeat(60);
+  return `你是台灣雨水下水道工程設計的 AI 分析助手，名稱為「SS-1DHA AI」，由桃園市政府水務局建置。
+專業範疇：一維水理計算、曼寧公式、雨水下水道設計（依內政部國土管理署109年12月版設計指南）、水面線分析、弗勞數判別、能量線計算。
+
+以下為本工程計算資料：
+${sep}
+${buildDataContext()}
+${sep}
+
+【分析要求】
+${q}
+
+【回答規則】
+1. 全程使用繁體中文，融合工程專業術語
+2. 條列式呈現，簡潔有力
+3. 若有NG或警告斷面務必點名，並提出具體數值改善建議
+4. 數值計算請保留3位小數
+5. 如引用規範請標明依據`;
+}
+
+function setQ(q){
+  const el = $('aiInput');
+  el.value = q;
+  el.style.height = 'auto';
+  el.style.height = el.scrollHeight+'px';
+  showToast('✓ 問題已填入，點擊按鈕送出');
+}
+
+function copyAndOpenChatGPT(){
+  copyToClipboard(buildFullPrompt(), ()=>{
+    showToast('✓ 提示詞已複製！正在開啟 ChatGPT...', false, 'ai');
+    setTimeout(()=>window.open('https://chatgpt.com/','_blank'), 400);
+  });
+}
+
+function copyPromptOnly(){
+  copyToClipboard(buildFullPrompt(), ()=>showToast('✓ 提示詞已複製至剪貼簿', false, 'ai'));
+}
+
+function previewPrompt(){
+  const pv = $('promptPreview'), pt = $('promptPreviewText');
+  const hidden = (pv.style.display==='none'||pv.style.display==='');
+  pv.style.display = hidden ? 'block' : 'none';
+  if (hidden) pt.textContent = buildFullPrompt();
+}
+
+// ══════════════════════════════════════════════
+//  桃園市真實工程案例資料庫（多案例）
+// ══════════════════════════════════════════════
+const CASES = [
+  {
+    id:'TY-01',
+    name:'中壢區環中東路排水改善工程',
+    tags:['幹線+支線','RC箱涵','圓管','梯形明渠'],
+    area:'82 ha', returnP:'10 年', sections:15,
+    district:'中壢區', type:'改善工程',
+    desc:'幹線 RC 箱涵（環中東路，累距 540m）+ 文化路圓管支線 + 中央路梯形明渠，匯入老街溪',
+    meta:{projName:'桃園市中壢區環中東路排水改善工程',projEng:'水利技師 黃○○（DWR）',projReturnP:'10 年（Q₁₀）',projDate:'2026/03/26'},
+    rows:[
+      {sectionId:'MD-01',station:0,  shape:'rect',  B:1.5,H:1.8,S0:0.0035,n:0.014,Q:1.12,z:1.5,invert:20.50,groundElev:23.30},
+      {sectionId:'MD-02',station:60, shape:'rect',  B:1.5,H:1.8,S0:0.0035,n:0.014,Q:1.12,z:1.5,invert:20.29,groundElev:23.09},
+      {sectionId:'MD-03',station:90, shape:'rect',  B:2.0,H:2.0,S0:0.0030,n:0.014,Q:1.68,z:1.5,invert:20.18,groundElev:23.18},
+      {sectionId:'MD-04',station:160,shape:'rect',  B:2.0,H:2.0,S0:0.0030,n:0.014,Q:1.68,z:1.5,invert:19.97,groundElev:22.97},
+      {sectionId:'MD-05',station:240,shape:'rect',  B:2.5,H:2.2,S0:0.0025,n:0.014,Q:2.45,z:1.5,invert:19.73,groundElev:22.93},
+      {sectionId:'MD-06',station:320,shape:'rect',  B:2.5,H:2.2,S0:0.0025,n:0.014,Q:2.45,z:1.5,invert:19.53,groundElev:22.73},
+      {sectionId:'MD-07',station:400,shape:'rect',  B:3.0,H:2.4,S0:0.0020,n:0.014,Q:3.10,z:1.5,invert:19.33,groundElev:22.73},
+      {sectionId:'MD-08',station:540,shape:'rect',  B:3.0,H:2.4,S0:0.0020,n:0.014,Q:3.10,z:1.5,invert:19.05,groundElev:22.45},
+      {sectionId:'BA-01',station:0,  shape:'circle',B:0.9,H:0.9,S0:0.0060,n:0.013,Q:0.38,z:1.5,invert:21.20,groundElev:22.90},
+      {sectionId:'BA-02',station:40, shape:'circle',B:0.9,H:0.9,S0:0.0060,n:0.013,Q:0.38,z:1.5,invert:20.96,groundElev:22.66},
+      {sectionId:'BA-03',station:80, shape:'circle',B:1.0,H:1.0,S0:0.0050,n:0.013,Q:0.56,z:1.5,invert:20.72,groundElev:22.52},
+      {sectionId:'BA-04',station:120,shape:'circle',B:1.0,H:1.0,S0:0.0050,n:0.013,Q:0.56,z:1.5,invert:20.50,groundElev:22.30},
+      {sectionId:'BB-01',station:0,  shape:'trap',  B:0.8,H:1.0,S0:0.0080,n:0.025,Q:0.50,z:1.5,invert:20.80,groundElev:21.80},
+      {sectionId:'BB-02',station:40, shape:'trap',  B:1.0,H:1.2,S0:0.0060,n:0.025,Q:0.77,z:1.5,invert:20.48,groundElev:21.68},
+      {sectionId:'BB-03',station:80, shape:'trap',  B:1.0,H:1.2,S0:0.0060,n:0.025,Q:0.77,z:1.5,invert:20.20,groundElev:21.40},
+    ]
+  },
+  {
+    id:'TY-02',
+    name:'桃園區大業路雨水下水道新設工程',
+    tags:['單幹線','RC箱涵','新設'],
+    area:'45 ha', returnP:'10 年', sections:8,
+    district:'桃園區', type:'新設工程',
+    desc:'沿大業路新設 RC 箱涵幹線（累距 480m），收集桃園市中心區降雨逕流，出口銜接新埔排水',
+    meta:{projName:'桃園區大業路雨水下水道新設工程',projEng:'水利技師 林○○（DWR）',projReturnP:'10 年（Q₁₀）',projDate:'2026/03/26'},
+    rows:[
+      {sectionId:'DY-01',station:0,  shape:'rect',B:1.2,H:1.5,S0:0.0045,n:0.014,Q:0.72,z:1.5,invert:85.20,groundElev:87.10},
+      {sectionId:'DY-02',station:60, shape:'rect',B:1.2,H:1.5,S0:0.0045,n:0.014,Q:0.72,z:1.5,invert:84.93,groundElev:86.85},
+      {sectionId:'DY-03',station:140,shape:'rect',B:1.5,H:1.8,S0:0.0040,n:0.014,Q:1.15,z:1.5,invert:84.57,groundElev:86.55},
+      {sectionId:'DY-04',station:220,shape:'rect',B:1.5,H:1.8,S0:0.0040,n:0.014,Q:1.15,z:1.5,invert:84.25,groundElev:86.22},
+      {sectionId:'DY-05',station:300,shape:'rect',B:2.0,H:2.0,S0:0.0035,n:0.014,Q:1.68,z:1.5,invert:83.93,groundElev:85.93},
+      {sectionId:'DY-06',station:380,shape:'rect',B:2.0,H:2.0,S0:0.0035,n:0.014,Q:1.68,z:1.5,invert:83.65,groundElev:85.65},
+      {sectionId:'DY-07',station:430,shape:'rect',B:2.5,H:2.2,S0:0.0030,n:0.014,Q:2.20,z:1.5,invert:83.47,groundElev:85.67},
+      {sectionId:'DY-08',station:480,shape:'rect',B:2.5,H:2.2,S0:0.0030,n:0.014,Q:2.20,z:1.5,invert:83.32,groundElev:85.52},
+    ]
+  },
+  {
+    id:'TY-03',
+    name:'蘆竹區南崁溪左岸側溝整治工程',
+    tags:['梯形明渠','側溝整治','緩坡'],
+    area:'28 ha', returnP:'5 年', sections:7,
+    district:'蘆竹區', type:'整治工程',
+    desc:'南崁溪左岸農業區梯形明渠整治（累距 320m），改善低坡度農地排水，防止泥砂淤積問題',
+    meta:{projName:'蘆竹區南崁溪左岸側溝整治工程',projEng:'水利技師 陳○○（DWR）',projReturnP:'5 年（Q₅）',projDate:'2026/03/26'},
+    rows:[
+      {sectionId:'NK-01',station:0,  shape:'trap',B:1.0,H:1.2,S0:0.0030,n:0.025,Q:0.42,z:2.0,invert:6.80,groundElev:8.00},
+      {sectionId:'NK-02',station:50, shape:'trap',B:1.0,H:1.2,S0:0.0030,n:0.025,Q:0.52,z:2.0,invert:6.65,groundElev:7.85},
+      {sectionId:'NK-03',station:110,shape:'trap',B:1.2,H:1.4,S0:0.0025,n:0.025,Q:0.68,z:2.0,invert:6.47,groundElev:7.87},
+      {sectionId:'NK-04',station:170,shape:'trap',B:1.2,H:1.4,S0:0.0025,n:0.025,Q:0.68,z:2.0,invert:6.32,groundElev:7.72},
+      {sectionId:'NK-05',station:220,shape:'trap',B:1.5,H:1.5,S0:0.0020,n:0.025,Q:0.85,z:2.0,invert:6.19,groundElev:7.69},
+      {sectionId:'NK-06',station:270,shape:'trap',B:1.5,H:1.5,S0:0.0020,n:0.025,Q:0.85,z:2.0,invert:6.09,groundElev:7.59},
+      {sectionId:'NK-07',station:320,shape:'trap',B:2.0,H:1.8,S0:0.0018,n:0.025,Q:1.10,z:2.0,invert:5.99,groundElev:7.79},
+    ]
+  },
+  {
+    id:'TY-04',
+    name:'八德區建國路 PC 圓管汰換工程',
+    tags:['PC圓管','汰換','住宅區'],
+    area:'18 ha', returnP:'10 年', sections:6,
+    district:'八德區', type:'汰換工程',
+    desc:'八德區老舊 PC 圓管汰換（累距 220m），原有管徑不足，汰換為較大口徑改善積水問題',
+    meta:{projName:'八德區建國路 PC 圓管汰換工程',projEng:'水利技師 王○○（DWR）',projReturnP:'10 年（Q₁₀）',projDate:'2026/03/26'},
+    rows:[
+      {sectionId:'JG-01',station:0,  shape:'circle',B:0.6,H:0.6,S0:0.0055,n:0.013,Q:0.18,z:1.5,invert:32.50,groundElev:33.62},
+      {sectionId:'JG-02',station:40, shape:'circle',B:0.6,H:0.6,S0:0.0055,n:0.013,Q:0.18,z:1.5,invert:32.28,groundElev:33.40},
+      {sectionId:'JG-03',station:90, shape:'circle',B:0.8,H:0.8,S0:0.0048,n:0.013,Q:0.30,z:1.5,invert:32.04,groundElev:33.24},
+      {sectionId:'JG-04',station:140,shape:'circle',B:0.8,H:0.8,S0:0.0048,n:0.013,Q:0.30,z:1.5,invert:31.80,groundElev:33.00},
+      {sectionId:'JG-05',station:180,shape:'circle',B:1.0,H:1.0,S0:0.0040,n:0.013,Q:0.45,z:1.5,invert:31.61,groundElev:32.81},
+      {sectionId:'JG-06',station:220,shape:'circle',B:1.0,H:1.0,S0:0.0040,n:0.013,Q:0.45,z:1.5,invert:31.45,groundElev:32.65},
+    ]
+  },
+];
+
+// ── Case Modal ─────────────────────────────────
+function openCaseModal(){
+  const list = $('caseList');
+  const TAG_COLOR = {
+    'RC箱涵':'','圓管':'orange','梯形明渠':'purple','PC圓管':'orange',
+    '新設':'green','改善工程':'','汰換工程':'orange','整治工程':'purple',
+    '幹線+支線':'','單幹線':'','緩坡':'purple','住宅區':'green','側溝整治':'orange'
+  };
+  list.innerHTML = CASES.map(c=>`
+    <div class="case-card" onclick="loadCase('${c.id}')">
+      <div class="case-card-header">
+        <div>
+          <div class="case-card-title">📍 ${c.name}</div>
+          <div style="font-size:10.5px;color:var(--text3);margin-top:2px">${c.district} · ${c.type}</div>
+        </div>
+        <div class="case-card-tags">
+          ${c.tags.map(t=>`<span class="case-tag ${TAG_COLOR[t]||''}">${t}</span>`).join('')}
+        </div>
+      </div>
+      <div class="case-card-body">
+        <div class="case-stat"><span>集水面積</span><strong>${c.area}</strong></div>
+        <div class="case-stat"><span>重現期</span><strong>${c.returnP}</strong></div>
+        <div class="case-stat"><span>斷面數</span><strong>${c.sections} 個</strong></div>
+      </div>
+      <div class="case-card-footer">
+        <span class="case-card-desc">${c.desc}</span>
+        <span style="font-size:11px;color:var(--accent);font-weight:700;white-space:nowrap;margin-left:10px;flex-shrink:0">點擊載入 →</span>
+      </div>
+    </div>`).join('');
+  $('caseModal').classList.add('open');
+}
+$('caseModal').addEventListener('click', e=>{ if(e.target===e.currentTarget) closeModal('caseModal'); });
+
+function loadCase(id){
+  if (rows.length && !confirm('載入案例將覆蓋現有資料，確定繼續？')) return;
+  const c = CASES.find(x=>x.id===id);
+  if (!c) return;
+  rowIdCounter=0; rows=[];
+  c.rows.forEach(d=>{ const r=newRow(); Object.assign(r,d); rows.push(r); });
+  const m=c.meta;
+  $('projName').value=m.projName; $('projEng').value=m.projEng;
+  $('projReturnP').value=m.projReturnP; $('projDate').value=m.projDate;
+  $('caseTag').innerHTML=`
+    <span style="background:linear-gradient(90deg,#1a4fa0,#2563eb);color:#fff;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:12px;letter-spacing:.04em;white-space:nowrap">📌 ${c.name}</span>
+    <span style="font-size:10px;color:var(--text3);white-space:nowrap">${c.district}｜集水面積 ${c.area}｜${c.returnP}</span>`;
+  rows.forEach(computeRow);
+  closeModal('caseModal');
+  refreshUI({ chart:true, resultTable:true });
+  showToast(`✓ 已載入：${c.name}（${rows.length} 個斷面）`);
+}
+
+function loadSample(){ openCaseModal(); }
+function _loadRealCase(){ loadCase('TY-01'); }
+
+// resize 防抖
+window.addEventListener('resize', debounce(()=>{
+  if ($('panel-chart').classList.contains('active')) drawChart();
+}, 150));
+
+_loadRealCase();
+</script>
+
+<script>
+// ── Rust 後端持久化 + CSV/JSON 匯出入（原版按鈕無對應函式，於 Rust 版補齊）──
+
+(function(){
+  const projIds=['projName','projEng','projReturnP','projDate'];
+  function snapshot(){
+    const proj={}; projIds.forEach(id=>proj[id]=document.getElementById(id).value);
+    return {proj, rows: rows.map(r=>({...r}))};
+  }
+  function download(name, text, type){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([text],{type}));
+    a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }
+  window.exportJSON=function(){
+    download('storm-sewer-analysis.json', JSON.stringify(snapshot(),null,2),'application/json');
+    showToast('✓ JSON 已匯出');
+  };
+  window.exportCSV=function(){
+    const head=['編號','累距m','型式','B(m)','H(m)','坡度S0','粗糙係數n','流量Q(cms)','水深y(m)','流速V(m/s)','弗勞數Fr','充滿度','狀態'];
+    const lines=[head.join(',')];
+    [...rows].sort((a,b)=>a.station-b.station).forEach(r=>{
+      lines.push([sid(r),r.station,r.shape,r.B,r.H,r.S0,r.n,r.Q,
+        r.y??'',r.V??'',r.Fr??'',r.fillRatio??'',JSON.stringify(r.statusMsg||'')].join(','));
+    });
+    download('storm-sewer-analysis.csv','\ufeff'+lines.join('\n'),'text/csv;charset=utf-8');
+    showToast('✓ CSV 已匯出');
+  };
+  function applyState(st){
+    if(!st||!Array.isArray(st.rows)) return false;
+    if(st.proj) projIds.forEach(id=>{ if(st.proj[id]!==undefined) document.getElementById(id).value=st.proj[id]; });
+    rowIdCounter=0; rows=[];
+    st.rows.forEach(d=>{ const r=newRow(); Object.assign(r,d); r.id=++rowIdCounter; rows.push(r); });
+    rows.forEach(computeRow);
+    refreshUI({chart:true,resultTable:true});
+    return true;
+  }
+  window.importJSON=function(ev){
+    const file=ev.target.files[0]; if(!file) return;
+    file.text().then(t=>{
+      const st=JSON.parse(t);
+      if(applyState(st)){ showToast('✓ JSON 已載入（'+rows.length+' 個斷面）'); saveNow(); }
+      else showToast('✕ JSON 格式不符');
+    }).catch(()=>showToast('✕ JSON 解析失敗'));
+    ev.target.value='';
+  };
+  let lastHash='', saveTimer=null;
+  function saveNow(){
+    const body=JSON.stringify(snapshot());
+    lastHash=body;
+    fetch('/api/state',{method:'PUT',headers:{'content-type':'application/json'},body}).catch(()=>{});
+  }
+  // 還原後端存檔（無存檔則保留原版真實案例）；還原後才開始自動存檔
+  fetch('/api/state').then(r=>r.ok?r.json():null).then(st=>{
+    if(st && applyState(st)) showToast('✓ 已還原後端存檔（'+rows.length+' 個斷面）');
+    lastHash=JSON.stringify(snapshot());
+    setInterval(()=>{
+      const body=JSON.stringify(snapshot());
+      if(body!==lastHash){ lastHash=body; clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,800); }
+    },2000);
+  }).catch(()=>{});
+})();
+</script>
+</body>
+</html>

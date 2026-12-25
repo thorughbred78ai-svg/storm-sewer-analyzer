@@ -1,0 +1,13 @@
+[Unit]
+Description=SS-1DHA storm sewer hydraulic analyzer (Rust)
+After=network.target
+
+[Service]
+Environment=MIMALLOC_ARENA_EAGER_COMMIT=0
+WorkingDirectory=%h/projects/storm-sewer-analyzer
+ExecStart=%h/projects/storm-sewer-analyzer/target/release/storm-sewer-analyzer
+Environment=IDLE_TIMEOUT_SECS=600
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
