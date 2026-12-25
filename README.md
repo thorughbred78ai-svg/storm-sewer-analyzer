@@ -28,6 +28,10 @@
 - 全域記憶體分配器 mimalloc（`--no-default-features` 可關閉）
 - API：`GET /`、`GET /api/health`、`GET/PUT/DELETE /api/state`（上限 10MB、結構驗證、原子寫入）
 
+### Telegram 查詢與推播範例
+
+[`telegram/`](telegram/) 提供標準函式庫 Python Bot 範例：`/status`、`/subscribe` 指令查詢與訂閱推播（去重）。token 只走 `TELEGRAM_BOT_TOKEN` 環境變數、chat id 白名單，詳見 [telegram/README.md](telegram/README.md)。
+
 ### 建置與執行
 
 ```bash
@@ -77,6 +81,10 @@ A 1D hydraulic analysis platform for storm sewers in Taoyuan City. Section hydra
 - systemd socket activation plus automatic stop after 600 idle seconds (example units in `systemd/`); the first connection wakes it up
 - mimalloc global allocator (can be disabled with `--no-default-features`)
 - API: `GET /`, `GET /api/health`, `GET/PUT/DELETE /api/state` (10 MB limit, structure validation, atomic write)
+
+### Telegram query & push example
+
+[`telegram/`](telegram/) contains a standard-library Python bot example: `/status`, `/subscribe` queries plus deduplicated subscription pushes. Token via `TELEGRAM_BOT_TOKEN` environment only, chat-ID allow-list; see [telegram/README.md](telegram/README.md).
 
 ### Build and run
 
