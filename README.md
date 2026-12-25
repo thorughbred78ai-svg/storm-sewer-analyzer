@@ -101,3 +101,10 @@ Socket-activation deployment: copy the two units in `systemd/` to `~/.config/sys
 ### License
 
 MIT License, Copyright (c) HHHuang. Copyright in the design guideline text belongs to the competent authority; this program only calculates by its method.
+
+<!-- related-projects -->
+## 相關專案 / Related projects
+
+- 台灣水資源開放系列入口 / Taiwan Water Open Series portal: https://github.com/thorughbred78ai-svg/taiwan-water-open-series
+- 全部公開專案 / All public projects: https://github.com/thorughbred78ai-svg?tab=repositories
+- 創作者 / Creator: HHHuang（MIT License）
