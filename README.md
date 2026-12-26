@@ -1,3 +1,17 @@
+# Storm Sewer Analyzer — 1D hydraulic checks for drainage
+
+> **Pain point:** Storm-sewer capacity checks need quick hydraulics. This SS-1DHA analyzer computes Manning flow, sections and water-surface profiles.
+
+[English](#english) | [繁體中文](#zh-tw)
+
+**One-line install:** `git clone https://github.com/thorughbred78ai-svg/storm-sewer-analyzer && cd storm-sewer-analyzer && cargo run --release → http://127.0.0.1:8899`
+
+**Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
+
+---
+
+<a id="zh-tw"></a>
+
 # SS-1DHA｜雨水下水道水理分析（Storm Sewer Hydraulic Analyzer）
 
 [繁體中文](#繁體中文) | [English](#english)
