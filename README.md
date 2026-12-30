@@ -6,6 +6,8 @@
 
 **One-line install:** `git clone https://github.com/thorughbred78ai-svg/storm-sewer-analyzer && cd storm-sewer-analyzer && cargo run --release → http://127.0.0.1:8899`
 
+![Screenshot](docs/screenshot.png)
+
 **Ecosystem:** [Taiwan GIS AI](https://github.com/thorughbred78ai-svg/taiwan-gis-ai) · [Gov Data MCP](https://github.com/thorughbred78ai-svg/taiwan-gov-data-mcp) · [Showcase](https://thorughbred78ai-svg.github.io/)
 
 ---
