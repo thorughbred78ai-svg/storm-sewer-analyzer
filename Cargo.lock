@@ -430,7 +430,7 @@ dependencies = [
 
 [[package]]
 name = "storm-sewer-analyzer"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "axum",
  "serde_json",
