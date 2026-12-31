@@ -161,5 +161,9 @@ MIT License, Copyright (c) HHHuang. Copyright in the design guideline text belon
   需連網，斷網時可能空白、缺漏或過期，不得視為即時或安全結論
   （cannot_judge ≠ 安全）。未提供 service worker（除非本套另有說明）。
   Offline: local service starts offline; CDN/tiles/upstream data need connectivity.
-- 截圖：docs/screenshot.png 存在，但為改版前擷取、本批未重拍，日夜主題外觀以實機為準（缺口如實）。
+- 截圖：docs/screenshot.png 已於入口卡上線後以本機 headless Chromium 重拍（1280×800），日夜主題外觀仍以實機為準。
 - 授權/作者：MIT · HHHuang。無密鑰、無個資；金鑰一律由使用者本機填入。
+
+## Demo / 示範
+
+- [Demo guide / 示範文件](docs/DEMO.md) — local trial, screenshot, honest hosted-demo status. 本機試用、截圖與託管 demo 誠實狀態。
