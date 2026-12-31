@@ -74,6 +74,7 @@ async fn delete_state() -> impl IntoResponse {
 // Load/temperature: >=90C defers, >=85C downshifts (see ai_status.rs);
 // unreadable load/temperature is cannot_judge, never "idle/safe".
 mod ai_status;
+mod swmm;
 static AI_GATE: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(true);
 async fn ai_status_h() -> axum::Json<serde_json::Value> {
@@ -101,12 +102,46 @@ async fn evidence_h() -> axum::Json<serde_json::Value> {
     }))
 }
 
+
+async fn swmm_info_h() -> Json<Value> { Json(swmm::info()) }
+async fn swmm_export_h(body: Bytes) -> impl IntoResponse {
+    let value: Value = match serde_json::from_slice(&body) {
+        Ok(v) => v, Err(_) => return (StatusCode::BAD_REQUEST, Json(json!({"error":"invalid json","status":"cannot_judge"}))).into_response(),
+    };
+    let rows = value.get("rows").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    match swmm::export_inp(&rows) {
+        Ok(inp) => (StatusCode::OK, [("content-type","text/plain; charset=utf-8"),
+            ("content-disposition","attachment; filename=storm-sewer.inp")], inp).into_response(),
+        Err(errs) => (StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({"status":"cannot_judge","errors":errs,
+                "note":"missing data is never fabricated; cannot_judge is not safe/compliant"}))).into_response(),
+    }
+}
+async fn swmm_validate_h(body: Bytes) -> Json<Value> {
+    Json(swmm::validate_inp(&String::from_utf8_lossy(&body)))
+}
+async fn profile_svg_h(body: Bytes) -> impl IntoResponse {
+    let value: Value = match serde_json::from_slice(&body) {
+        Ok(v) => v, Err(_) => return (StatusCode::BAD_REQUEST, Json(json!({"error":"invalid json","status":"cannot_judge"}))).into_response(),
+    };
+    let rows = value.get("rows").and_then(|v| v.as_array()).cloned().unwrap_or_default();
+    match swmm::profile_svg(&rows) {
+        Ok(svg) => (StatusCode::OK, [("content-type","image/svg+xml; charset=utf-8")], svg).into_response(),
+        Err(errs) => (StatusCode::UNPROCESSABLE_ENTITY,
+            Json(json!({"status":"cannot_judge","errors":errs}))).into_response(),
+    }
+}
+
 #[tokio::main]
 async fn main() {
     let app = Router::new().route("/api/ai/status", axum::routing::get(ai_status_h)).route("/api/ai/start", axum::routing::post(ai_start_h)).route("/api/ai/stop", axum::routing::post(ai_stop_h)).route("/api/evidence", axum::routing::get(evidence_h))
         .route("/", get(index))
         .route("/api/health", get(health))
-        .route("/api/state", get(get_state).put(put_state).delete(delete_state));
+        .route("/api/state", get(get_state).put(put_state).delete(delete_state))
+        .route("/api/swmm/info", get(swmm_info_h))
+        .route("/api/swmm/export", axum::routing::post(swmm_export_h))
+        .route("/api/swmm/validate", axum::routing::post(swmm_validate_h))
+        .route("/api/analysis/profile.svg", axum::routing::post(profile_svg_h));
     let addr = service_core::bind_from_env(8899);
     let listener = match service_core::runtime::make_listener(&addr).await {
         Ok(v) => v,
