@@ -4,6 +4,7 @@ All notable changes to storm-sewer-analyzer are documented here.
 Format: Keep a Changelog; versioning: SemVer.
 
 ## [Unreleased]
+- 專案名稱最前面新增「台灣」前綴（頁首與專案介紹同步）。
 
 - Homepage entry card for recently added API features (synthetic editable example, bilingual, cannot_judge labelled).
 - hh-spec-v2 unified-spec migration (docs/CI/checker; no behaviour change).

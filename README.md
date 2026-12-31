@@ -1,4 +1,4 @@
-# Storm Sewer Analyzer — 1D hydraulic checks for drainage
+# Taiwan Storm Sewer Analyzer — 1D hydraulic checks for drainage
 
 > **Pain point:** Storm-sewer capacity checks need quick hydraulics. This SS-1DHA analyzer computes Manning flow, sections and water-surface profiles.
 
