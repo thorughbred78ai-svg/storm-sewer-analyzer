@@ -22,7 +22,7 @@
 
 雨水下水道一維水理分析平台，依內政部國土管理署《雨水下水道設計指南》（109 年 12 月）以曼寧法計算斷面水理。原為單檔 HTML，現改為 Rust axum 單一服務，前端內嵌 binary，案件資料後端持久化。
 
-**創作者：HHHuang**，MIT 授權。
+**創作者：HHHuang**，MIT OR Apache-2.0 雙授權。
 
 ### 功能
 
@@ -167,3 +167,6 @@ MIT License, Copyright (c) HHHuang. Copyright in the design guideline text belon
 ## Demo / 示範
 
 - [Demo guide / 示範文件](docs/DEMO.md) — local trial, screenshot, honest hosted-demo status. 本機試用、截圖與託管 demo 誠實狀態。
+
+
+Dual-licensed under MIT OR Apache-2.0; see `LICENSE` and `LICENSE-APACHE`. 本專案採 MIT OR Apache-2.0 雙授權。
